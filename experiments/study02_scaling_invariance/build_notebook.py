@@ -35,7 +35,7 @@ def build():
              "    \"Qwen/Qwen2.5-3B-Instruct\",\n"
              "    \"Qwen/Qwen2.5-7B-Instruct\",\n"
              "]\n"
-             "BATCH_SIZE = 8          # lower to 4 or 2 if you get an out-of-memory error\n"
+             "BATCH_SIZE = 16         # for an 80 GB A100; lower to 8 or 4 if you get an out-of-memory error\n"
              "SAVE_TO_DRIVE = True    # False: results stay on the Colab machine until downloaded"),
     ]
     for name in EMBED:
@@ -79,7 +79,7 @@ def build():
              "colab_files.download('/content/study02_results.zip')"),
     ]
     return dict(nbformat=4, nbformat_minor=0, cells=cells,
-                metadata=dict(colab=dict(provenance=[], gpuType="L4"), accelerator="GPU",
+                metadata=dict(colab=dict(provenance=[], gpuType="A100"), accelerator="GPU",
                               kernelspec=dict(name="python3", display_name="Python 3"),
                               language_info=dict(name="python")))
 
