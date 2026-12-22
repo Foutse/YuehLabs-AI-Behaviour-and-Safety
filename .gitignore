@@ -8,3 +8,6 @@ venv/
 *.egg-info/
 experiments/**/results/smoke/
 *.zip
+
+# Literature PDFs (publisher copies; keep local only)
+papers/
