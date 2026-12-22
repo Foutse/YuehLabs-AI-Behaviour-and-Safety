@@ -44,6 +44,14 @@ def run(paths):
         return {m["meta"]["model"].split("/")[1]: m for m in analyze.main(list(paths) + ["--boot", "200"])}
 
 
+class Notebook(unittest.TestCase):
+    def test_colab_notebook_is_up_to_date(self):
+        import build_notebook
+        nb = pathlib.Path(build_notebook.HERE) / "run_study02.ipynb"
+        self.assertEqual(nb.read_text(), build_notebook.render(),
+                         "run: python3 experiments/study02_scaling_invariance/build_notebook.py")
+
+
 class Stimuli(unittest.TestCase):
     def test_full_design_passes_checks(self):
         rows = stimuli.build()

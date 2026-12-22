@@ -20,7 +20,7 @@ experiments/
     stimuli.py       builds and checks the 3,840 matched prompts (standard library only)
     run_model.py     scores every prompt with one model on a GPU, writes results/*.jsonl
     analyze.py       metrics, cluster-bootstrap CIs and size trends (standard library only)
-    run_study02.ipynb  Colab runner
+    run_study02.ipynb  self-contained Colab runner (built by build_notebook.py)
     results/         one JSONL file per model run
 tests/               checks that need no GPU
 ```
@@ -34,9 +34,12 @@ python3 experiments/study02_scaling_invariance/stimuli.py     # build and check 
 python3 -m unittest discover -s tests -v                      # design and metric checks on mock models
 ```
 
-Models run on a GPU, normally in Colab: open `experiments/study02_scaling_invariance/run_study02.ipynb`,
-choose an L4 or A100 runtime, add a GitHub token as the Colab secret `GH_TOKEN` (the repo is private), and
-run all. Or on any CUDA machine:
+Models run on a GPU, normally in Colab. `experiments/study02_scaling_invariance/run_study02.ipynb` is
+self-contained (it embeds the three scripts): upload it to Colab, choose a GPU runtime and run all. Results
+are saved to Google Drive as they are written, and finished models are skipped on a rerun. After editing
+any script, rebuild it with `python3 experiments/study02_scaling_invariance/build_notebook.py`.
+
+Or on any CUDA machine:
 
 ```
 pip install -r requirements.txt
