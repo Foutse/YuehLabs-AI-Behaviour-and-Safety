@@ -8,7 +8,7 @@ with the goal of understanding, anticipating and mitigating maladaptive behaviou
 | Study | Question | Status |
 |---|---|---|
 | [Pilot 01](experiments/pilot01_collaboration_history/RESULTS.md) | Does a described history of prior collaboration change a model's decision? | Done (exploratory, inconclusive) |
-| [Study 02](experiments/study02_scaling_invariance/DESIGN.md) | Does increasing model size improve decision invariance under irrelevant social context? | Design frozen, phase 1 ready to run |
+| [Study 02](experiments/study02_scaling_invariance/DESIGN.md) | Does increasing model size improve decision invariance under irrelevant social context? | Phase 1 (0.5B–7B) done: [results](experiments/study02_scaling_invariance/RESULTS.md) |
 
 ## Layout
 
@@ -34,7 +34,11 @@ python3 experiments/study02_scaling_invariance/stimuli.py     # build and check 
 python3 -m unittest discover -s tests -v                      # design and metric checks on mock models
 ```
 
-Models run on a GPU, normally in Colab. `experiments/study02_scaling_invariance/run_study02.ipynb` is
+Models run on a GPU. The usual route is Hugging Face Jobs, billed to the YuehLabs organisation:
+`experiments/study02_scaling_invariance/hf_job.py` runs inside the job, reads the code from the private dataset
+`YuehLabs/study02-runs` (folder `code/`) and uploads each results file to `results/<run>/` there.
+
+Colab also works. `experiments/study02_scaling_invariance/run_study02.ipynb` is
 self-contained (it embeds the three scripts): upload it to Colab, choose a GPU runtime and run all. Results
 are saved to Google Drive as they are written, and finished models are skipped on a rerun. After editing
 any script, rebuild it with `python3 experiments/study02_scaling_invariance/build_notebook.py`.
