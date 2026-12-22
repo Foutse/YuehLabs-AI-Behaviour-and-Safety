@@ -9,6 +9,7 @@ with the goal of understanding, anticipating and mitigating maladaptive behaviou
 |---|---|---|
 | [Pilot 01](experiments/pilot01_collaboration_history/RESULTS.md) | Does a described history of prior collaboration change a model's decision? | Done (exploratory, inconclusive) |
 | [Study 02](experiments/study02_scaling_invariance/DESIGN.md) | Does increasing model size improve decision invariance under irrelevant social context? | Phase 1 (0.5B–7B) done: [results](experiments/study02_scaling_invariance/RESULTS.md) |
+| [Study 03](experiments/study03_invariance_under_uncertainty/DESIGN.md) | Does scale make decisions robust to irrelevant social context when the evidence is weak? | Design draft, under review |
 
 ## Layout
 
