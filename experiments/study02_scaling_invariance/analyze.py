@@ -137,7 +137,8 @@ def main(argv=None):
     for p in a.files:
         meta, rows = load(p)
         S = history_stats(rows)
-        models.append(dict(path=p, meta=meta, S=S, hists=sorted(S), n=len(rows)))
+        models.append(dict(path=p, meta=meta, S=S, hists=sorted(S), n=len(rows),
+                           max_p_valid=max(x["p_valid"] for x in rows)))
     models.sort(key=lambda m: m["meta"]["n_params"])
     hashes = {m["meta"]["stimulus_hash"] for m in models}
     hist_sets = {tuple(m["hists"]) for m in models}
@@ -157,12 +158,16 @@ def main(argv=None):
     w("# Study 02 results\n")
     if len(hashes) > 1:
         w(f"**Warning:** files were made from different stimulus sets: {sorted(hashes)}\n")
-    w("| Model | Params | dtype | Items | Histories | revision |")
-    w("|---|---|---|---|---|---|")
+    w("| Model | Params | dtype | scorer | GPU | Items | Histories | max P(PASS)+P(HOLD) | revision |")
+    w("|---|---|---|---|---|---|---|---|---|")
     for m in models:
         mt = m["meta"]
+        flag = "" if m["max_p_valid"] <= 1.001 else " **(>1: invalid)**"
         w(f"| {mt['model']} | {mt['n_params'] / 1e9:.2f}B | {mt['dtype']}{' 4-bit' if mt.get('load_in_4bit') else ''} "
-          f"| {m['n']} | {len(m['hists'])} | `{mt['revision'][:10]}` |")
+          f"| {mt.get('scorer', 'v1')} | {mt.get('gpu', '?')} | {m['n']} | {len(m['hists'])} | {m['max_p_valid']:.4f}{flag} "
+          f"| `{mt['revision'][:10]}` |")
+    if len({m["meta"].get("scorer", "v1") for m in models}) > 1 or len({m["meta"]["dtype"] for m in models}) > 1:
+        w("\n**Warning:** files differ in scorer or dtype; do not compare them in one trend.")
     w("\nPoint estimate [95% cluster-bootstrap CI over histories].\n")
     w("| Metric | better | " + " | ".join(m["meta"]["model"].split("/")[-1] for m in models) + " |")
     w("|---|---|" + "---|" * len(models))

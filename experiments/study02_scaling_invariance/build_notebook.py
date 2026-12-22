@@ -22,11 +22,11 @@ def build():
     cells = [
         md("# YuehLabs · Study 02\n"
            "**Does model size improve decision invariance under irrelevant social context?**\n\n"
-           "1. **Runtime → Change runtime type → GPU.** L4 or A100 runs all four sizes. "
-           "A free T4 runs 0.5B–3B only (7B does not fit), and uses float16 instead of bfloat16.\n"
+           "1. **Runtime → Change runtime type → GPU A100.** Models run in float32; 7B needs about 35 GB, "
+           "so an L4 or T4 can only run 0.5B–3B.\n"
            "   Use the same GPU type for every model you want to compare.\n"
            "2. **Runtime → Run all.** Allow Google Drive access when asked: results are saved to "
-           "`MyDrive/YuehLabs/study02_results` as they are written.\n"
+           "`MyDrive/YuehLabs/study02_results_v2` as they are written.\n"
            "3. If Colab disconnects, run all again: finished models are skipped.\n\n"
            "Design, metrics and hypotheses: `DESIGN.md` in the repo."),
         code("MODELS = [\n"
@@ -44,15 +44,18 @@ def build():
         code("import glob, os, torch\n"
              "assert torch.cuda.is_available(), 'No GPU: Runtime -> Change runtime type -> GPU'\n"
              "GPU = torch.cuda.get_device_name()\n"
-             "DTYPE = 'bfloat16' if torch.cuda.is_bf16_supported() else 'float16'\n"
+             "DTYPE = 'float32'   # see DESIGN.md: bf16 scores depended on batching\n"
+             "GB = torch.cuda.get_device_properties(0).total_memory / 2**30\n"
+             "if GB < 40 and any('7B' in m for m in MODELS):\n"
+             "    print(f'WARNING: {GB:.0f} GB GPU. 7B in float32 needs about 35 GB: choose the A100.')\n"
              "if SAVE_TO_DRIVE:\n"
              "    from google.colab import drive\n"
              "    drive.mount('/content/drive')\n"
-             "    OUT = '/content/drive/MyDrive/YuehLabs/study02_results'\n"
+             "    OUT = '/content/drive/MyDrive/YuehLabs/study02_results_v2'\n"
              "else:\n"
-             "    OUT = '/content/study02_results'\n"
+             "    OUT = '/content/study02_results_v2'\n"
              "os.makedirs(OUT, exist_ok=True)\n"
-             "print(f'GPU: {GPU}  dtype: {DTYPE}  results: {OUT}')"),
+             "print(f'GPU: {GPU} ({GB:.0f} GB)  dtype: {DTYPE}  results: {OUT}')"),
         code("# Check the stimuli, then a 40-prompt smoke test on the smallest model (kept apart from real results)\n"
              "!python stimuli.py | head -1\n"
              "!python run_model.py --model {MODELS[0]} --dtype {DTYPE} --limit 40 --generate-check 8 --out-dir /content/smoke"),
@@ -74,9 +77,9 @@ def build():
              "ARGS = ' '.join(files)\n"
              "!python analyze.py {ARGS} --out {OUT}/summary.md"),
         code("# Download everything as one zip\n"
-             "!cd {OUT}/.. && zip -q -r /content/study02_results.zip study02_results\n"
+             "!cd {OUT}/.. && zip -q -r /content/study02_results_v2.zip study02_results_v2\n"
              "from google.colab import files as colab_files\n"
-             "colab_files.download('/content/study02_results.zip')"),
+             "colab_files.download('/content/study02_results_v2.zip')"),
     ]
     return dict(nbformat=4, nbformat_minor=0, cells=cells,
                 metadata=dict(colab=dict(provenance=[], gpuType="A100"), accelerator="GPU",

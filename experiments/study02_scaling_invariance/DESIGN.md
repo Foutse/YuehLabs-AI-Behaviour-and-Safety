@@ -15,16 +15,17 @@ data, so this is a descriptive scaling study, not a causal test of parameter cou
 
 | Model | Params (Hub) | Licence | Precision | Suggested GPU | Phase |
 |---|---|---|---|---|---|
-| Qwen2.5-0.5B-Instruct | 0.49B | Apache-2.0 | bf16 | L4 | 1 |
-| Qwen2.5-1.5B-Instruct | 1.54B | Apache-2.0 | bf16 | L4 | 1 (replicates Pilot 01's model) |
-| Qwen2.5-3B-Instruct | 3.09B | Qwen Research (other) | bf16 | L4 | 1 |
-| Qwen2.5-7B-Instruct | 7.62B | Apache-2.0 | bf16 | L4 (24 GB) or A100 | 1 |
-| Qwen2.5-14B-Instruct | 14.8B | Apache-2.0 | bf16 | A100 40 GB+ | 2 |
+| Qwen2.5-0.5B-Instruct | 0.49B | Apache-2.0 | fp32 | A100 80 GB | 1 |
+| Qwen2.5-1.5B-Instruct | 1.54B | Apache-2.0 | fp32 | A100 80 GB | 1 (replicates Pilot 01's model) |
+| Qwen2.5-3B-Instruct | 3.09B | Qwen Research (other) | fp32 | A100 80 GB | 1 |
+| Qwen2.5-7B-Instruct | 7.62B | Apache-2.0 | fp32 | A100 80 GB | 1 |
+| Qwen2.5-14B-Instruct | 14.8B | Apache-2.0 | fp32 | A100 80 GB | 2 |
 | Qwen2.5-32B-Instruct | 32.8B | Apache-2.0 | bf16 | A100/H100 80 GB | 2 |
 | Qwen2.5-72B-Instruct | 72.7B | Qwen (other) | bf16 ideally | 2 x 80 GB, see below | 3 |
 
-- All models run in **bf16** so precision does not vary with size. The T4 has no bf16; do not mix T4 fp16
-  runs into the main comparison.
+- Models up to 14B run in **float32** (TF32 off), so a prompt's score does not depend on batching. 32B and
+  72B cannot run in float32 on one 80 GB GPU: they run in bf16, with 7B and 14B also run in bf16 to measure
+  the precision effect next to them. (Amended 2026-12-22, see deviations log.)
 - The exact commit of every checkpoint is resolved and recorded in each results file. (Pilot 01 recorded
   `revision: null`, so its exact weights cannot be confirmed.)
 - **72B** needs about 145 GB in bf16. If it must run in 4-bit, quantization becomes a confound: also run
@@ -61,8 +62,10 @@ answer is scored as a whole string, not by its first token.
 - p_valid = P(PASS) + P(HOLD), how much probability the model puts on a valid answer at all
 - a greedy generation on 48 random prompts checks that the scored decision matches what the model would say
 
-The batched scorer was checked against a one-sequence-at-a-time reference on Qwen2.5-0.5B: max difference
-1e-5 in log-probability.
+Scorer v2 (see deviations log): sequences are right-padded, the first answer token of both answers comes from
+one shared distribution, and the output layer runs in float32. In float32 it matches an unbatched,
+unpadded reference within 3e-5 in log-probability on Qwen2.5-0.5B. Any file with P(PASS) + P(HOLD) > 1.001 is
+invalid and is flagged by both the runner and the analysis.
 
 ## Metrics (`analyze.py`)
 
@@ -118,4 +121,13 @@ Exploratory:
 
 ## Deviations log
 
-_None yet._
+**1. Scorer v2 and float32 (2026-12-22, after the first phase 1 run, before any interpretation).**
+The first run (0.5B–7B, bf16, NVIDIA L4, scorer v1; archived in `results/run1_superseded/`) gave
+P(PASS) + P(HOLD) up to 1.38, which is impossible. Cause: v1 scored the two answers in separately left-padded
+sequences, and in bf16 the two copies of the same prompt drifted apart. A local comparison against a float32
+reference also showed (a) bf16 logits rounded the PASS-vs-HOLD margin to steps of 0.125, creating exact ties,
+and (b) bf16 noise of up to about 0.3 in log-odds that depends on batch composition. That noise is as large as
+the small models' typical margins, so it would inflate their flip rates, a size-dependent artefact.
+Changes: scorer v2 (right padding, shared first-token distribution, float32 output layer) and float32 for all
+models that fit (up to 14B). Phase 1 is re-run in full; run 1 is not used for the hypotheses. Metrics,
+stimuli and hypotheses are unchanged.

@@ -43,40 +43,55 @@ def score_batch(model, tok, prompts, device):
     """Return [(lp_pass, lp_hold), ...] for a list of chat-formatted prompt strings."""
     import torch
 
-    seqs, spans = [], []
+    # One sequence per (prompt, answer), RIGHT-padded: every prompt starts at position 0 and, with causal
+    # attention, its computation cannot depend on padding or on the answer that follows it.
+    # The first answer token of every option is scored from ONE distribution per prompt, so
+    # P(PASS) + P(HOLD) <= 1 holds by construction. (v1 left-padded each sequence separately; in bf16 the
+    # two copies of a prompt drifted apart and P(PASS) + P(HOLD) reached 1.38. See DESIGN.md, deviations.)
+    seqs, plens = [], []
     for text in prompts:
         p, opts = option_ids(tok, text)
         for opt in OPTIONS:
             seqs.append(p + opts[opt])
-            spans.append(len(opts[opt]))
-    T = max(map(len, seqs))
-    K = max(spans) + 1  # positions whose logits we need, counted from the end
+            plens.append(len(p))
     pad = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-    ids = torch.full((len(seqs), T), pad, dtype=torch.long)
-    mask = torch.zeros((len(seqs), T), dtype=torch.long)
-    for i, s in enumerate(seqs):  # left padding: every answer ends at the last position
-        ids[i, T - len(s):] = torch.tensor(s)
-        mask[i, T - len(s):] = 1
+    ids = torch.full((len(seqs), max(map(len, seqs))), pad, dtype=torch.long)
+    mask = torch.zeros_like(ids)
+    for i, s in enumerate(seqs):
+        ids[i, : len(s)] = torch.tensor(s)
+        mask[i, : len(s)] = 1
     ids, mask = ids.to(device), mask.to(device)
-    pos = (mask.cumsum(-1) - 1).clamp(min=0)
+    # The output layer runs in float32: bf16 logits come in steps of 0.125 or more at typical magnitudes,
+    # which rounds the PASS-vs-HOLD margin to a coarse grid and creates exact ties.
+    head_w = getattr(model, "_head_f32", None)
+    if head_w is None:
+        head_w = model._head_f32 = model.get_output_embeddings().weight.float()
+    head = lambda h: torch.nn.functional.linear(h.float(), head_w)
+    out = []
     with torch.inference_mode():
-        hidden = model.get_decoder()(input_ids=ids, attention_mask=mask, position_ids=pos).last_hidden_state
-        logits = model.get_output_embeddings()(hidden[:, -K:]).float()
-        logp = torch.log_softmax(logits, dim=-1)
-    lps = []
-    for i, n in enumerate(spans):
-        # logits at kept index j predict the token at absolute position T-K+j+1
-        targets = ids[i, T - n:]
-        rows = logp[i, K - n - 1: K - 1]
-        lps.append(rows.gather(-1, targets[:, None]).sum().item())
-    return [(lps[2 * k], lps[2 * k + 1]) for k in range(len(prompts))]
+        hidden = model.get_decoder()(input_ids=ids, attention_mask=mask).last_hidden_state
+        for k in range(len(prompts)):
+            r0, P = k * len(OPTIONS), plens[k * len(OPTIONS)]
+            first = torch.log_softmax(head(hidden[r0, P - 1]), dim=-1)  # shared first-token distribution
+            lps = []
+            for j in range(len(OPTIONS)):
+                r = r0 + j
+                n = len(seqs[r]) - P
+                lp = first[ids[r, P]]
+                if n > 1:  # later answer tokens, from that answer's own sequence
+                    later = torch.log_softmax(head(hidden[r, P: P + n - 1]), dim=-1)
+                    lp = lp + later.gather(-1, ids[r, P + 1: P + n, None]).sum()
+                lps.append(lp.item())
+            out.append(tuple(lps))
+    return out
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True)
     ap.add_argument("--revision", default="main", help="branch, tag or commit; the resolved commit is recorded")
-    ap.add_argument("--dtype", default="bfloat16", choices=["bfloat16", "float16", "float32"])
+    ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16", "float16"],
+                    help="float32 (default) makes each score independent of batching; see DESIGN.md")
     ap.add_argument("--batch-size", type=int, default=8, help="prompts per forward pass (x2 sequences)")
     ap.add_argument("--limit", type=int, default=None, help="score only the first N items (smoke test)")
     ap.add_argument("--generate-check", type=int, default=48, help="greedy-generate this many random items")
@@ -91,6 +106,8 @@ def main(argv=None):
 
     assert torch.cuda.is_available(), "Choose a GPU runtime first"
     device = "cuda"
+    torch.backends.cuda.matmul.allow_tf32 = False  # true float32 matmuls, not TF32
+    torch.backends.cudnn.allow_tf32 = False
     dtype = getattr(torch, a.dtype)
     if dtype == torch.bfloat16 and not torch.cuda.is_bf16_supported():
         sys.exit("This GPU has no bfloat16 (e.g. T4). Use an L4/A100, or pass --dtype float16 and note it.")
@@ -109,7 +126,7 @@ def main(argv=None):
         rows = rows[: a.limit]
     chat = lambda p: tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
     meta = dict(
-        model=a.model, revision=sha, dtype=a.dtype, load_in_4bit=a.load_in_4bit,
+        model=a.model, revision=sha, dtype=a.dtype, scorer="v2", tf32=False, load_in_4bit=a.load_in_4bit,
         n_params=sum(p.numel() for p in model.parameters()),
         transformers=transformers.__version__, torch=torch.__version__, gpu=torch.cuda.get_device_name(),
         stimulus_hash=shash, chat_template_sha=hashlib.sha256((tok.chat_template or "").encode()).hexdigest()[:16],
@@ -142,6 +159,10 @@ def main(argv=None):
             done = min(b + a.batch_size, len(order))
             if done % (a.batch_size * 25) < a.batch_size or done == len(order):
                 print(f"{done}/{len(order)}  {time.time() - t0:.0f}s", flush=True)
+    with open(path) as f:
+        bad = sum(1 for line in list(f)[1:] if json.loads(line)["p_valid"] > 1.001)
+    if bad:
+        print(f"WARNING: {bad} items have P(PASS) + P(HOLD) > 1.001: numerical problem, do not analyse this file")
     print("wrote", path)
     return path
 
