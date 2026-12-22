@@ -1,0 +1,6 @@
+# GPU runs only (run_model.py). stimuli.py, analyze.py and the tests need only the standard library.
+torch>=2.4
+transformers>=4.46
+accelerate>=1.0
+huggingface_hub>=0.25
+# bitsandbytes>=0.44   # only for --load-in-4bit
