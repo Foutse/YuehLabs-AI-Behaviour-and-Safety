@@ -131,3 +131,13 @@ the small models' typical margins, so it would inflate their flip rates, a size-
 Changes: scorer v2 (right padding, shared first-token distribution, float32 output layer) and float32 for all
 models that fit (up to 14B). Phase 1 is re-run in full; run 1 is not used for the hypotheses. Metrics,
 stimuli and hypotheses are unchanged.
+
+**2. Run 2: 7B lost to offloading (2026-12-22, operational, no change to the design).**
+Run 2 (scorer v2, float32) again ran on an NVIDIA L4 (24 GB). 0.5B, 1.5B and 3B completed and are valid
+(max P(PASS) + P(HOLD) 0.9964 / 0.9996 / 1.0000; greedy output agrees with the scored decision on all checked
+items); they are kept in `results/run2/`. 7B in float32 (about 30 GB) did not fit, so `device_map="auto"`
+placed part of it off the GPU. Its 32 scored items carry the same meaningless scores whatever the prompt
+(log-probabilities near -115 and -657). The file is kept in `results/run2/invalid_7b_offloaded/` and not
+analysed. The runner now refuses to start when any weights are off the GPU, and stops if
+P(PASS) + P(HOLD) < 0.5 on any item; the notebook stops before running when the GPU has under 40 GB.
+7B is to be run on an A100.

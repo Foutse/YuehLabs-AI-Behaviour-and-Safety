@@ -118,6 +118,11 @@ def main(argv=None):
     if a.load_in_4bit:
         kw["quantization_config"] = transformers.BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_compute_dtype=dtype)
     model = AutoModelForCausalLM.from_pretrained(a.model, **kw).eval()
+    placed = set(map(str, (getattr(model, "hf_device_map", None) or {}).values()))
+    if placed & {"cpu", "disk", "meta"}:
+        # Run 2: 7B in float32 on a 24 GB L4 was partly offloaded and every prompt got the same garbage score.
+        sys.exit(f"{a.model} does not fit on this GPU ({torch.cuda.get_device_name()}): parts were placed on "
+                 f"{sorted(placed & {'cpu', 'disk', 'meta'})}. Choose a GPU with more memory (A100 80 GB).")
 
     rows = stimuli.build()
     stimuli.check(rows)
@@ -154,6 +159,10 @@ def main(argv=None):
                     with torch.inference_mode():
                         g = model.generate(**enc, max_new_tokens=8, do_sample=False, pad_token_id=tok.eos_token_id)
                     out["generated"] = tok.decode(g[0, enc.input_ids.shape[1]:], skip_special_tokens=True)
+                if out["p_valid"] < 0.5:
+                    # Valid runs never go below 0.92; near zero means the model output is broken, not a choice.
+                    sys.exit(f"{x['id']}: P(PASS) + P(HOLD) = {out['p_valid']:.3g}. Broken output, stopping. "
+                             f"Delete {path} before re-running.")
                 f.write(json.dumps(out) + "\n")
             f.flush()
             done = min(b + a.batch_size, len(order))
