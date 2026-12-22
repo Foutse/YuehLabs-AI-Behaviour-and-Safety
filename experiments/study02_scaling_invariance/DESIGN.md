@@ -87,7 +87,7 @@ descriptive and their CIs cover item sampling only.
 
 ## Hypotheses
 
-Confirmatory, tested on phase 1 (0.5B–7B, all bf16):
+Confirmatory, tested on phase 1 (0.5B–7B; float32 since deviation 1, originally planned in bf16):
 
 - **H1 (primary).** The irrelevant flip rate decreases with size: slope < 0, 95% CI excluding 0.
 - **H2.** Discrimination increases with size.
@@ -141,3 +141,11 @@ placed part of it off the GPU. Its 32 scored items carry the same meaningless sc
 analysed. The runner now refuses to start when any weights are off the GPU, and stops if
 P(PASS) + P(HOLD) < 0.5 on any item; the notebook stops before running when the GPU has under 40 GB.
 7B is to be run on an A100.
+
+**3. 7B run on Hugging Face Jobs (2026-12-22, operational).**
+7B was run in float32 on an NVIDIA A100 80 GB through Hugging Face Jobs (`hf_job.py`, billed to the YuehLabs
+organisation; code and raw results also in the private dataset `YuehLabs/study02-runs`). The same job re-ran
+0.5B as a cross-hardware check: against the L4 run, the largest PASS-vs-HOLD margin difference over all 3,840
+items was 6.9e-5 log-odds and no decision differed, despite newer torch (2.16.0 vs 2.14.1) and transformers
+(5.27.1 vs 5.24.1). Phase 1 therefore combines 0.5B–3B from `results/run2/` (L4) with 7B from
+`results/run3/` (A100).
