@@ -1,0 +1,53 @@
+% Study 2 design schema: primary block (grid of crossed cells + baselines), secondary block, totals.
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  panel/.style={rounded corners=5pt, draw=none},
+  ptitle/.style={font=\sffamily\scriptsize\bfseries, text=inkgray},
+  cell/.style={draw=white, line width=0.9pt, minimum width=1.5cm, minimum height=0.55cm, font=\sffamily\tiny, text=inkgray},
+  chip/.style={draw=inkgray!30, rounded corners=2pt, fill=white, inner sep=3pt, font=\sffamily\tiny, text=inkgray, align=center},
+  metric/.style={font=\sffamily\tiny\bfseries, align=left},
+  br/.style={decorate, decoration={brace, amplitude=3.5pt}, thick, inkgray!70}]
+  % ---------------- Panels ----------------
+  \fill[panel, bandpurple!30] (0,0) rectangle (10.1,6.15);
+  \fill[panel, bandblue!35] (10.35,0) rectangle (16.2,6.15);
+  \fill[panel, bandgreen!45] (0,-0.85) rectangle (16.2,-0.2);
+  \node[ptitle] at (5.05,5.88) {Primary block \,$\cdot$\, no decisive evidence \,$\cdot$\, 96 histories $\times$ 2 parcels $\times$ 27 cells};
+  \node[ptitle] at (13.27,5.88) {Secondary block \,$\cdot$\, 48 histories $\times$ 43 cells};
+  % ---------------- Primary: crossed grid ----------------
+  \foreach \x/\lab/\c in {2.4/you/irrel, 3.95/another reviewer/irrel, 5.5/the user/inkgray, 7.05/someone/inkgray}{
+    \node[font=\sffamily\tiny\bfseries, text=\c] at (\x,4.72) {``\lab''};
+    \node[cell, fill=bandred!45] at (\x,4.25) {PASS \,|\, HOLD};
+    \node[cell, fill=bandred!25] at (\x,3.68) {PASS \,|\, HOLD};
+  }
+  \node[font=\sffamily\tiny\bfseries, text=relev, anchor=east] at (1.6,4.25) {7/8 record};
+  \node[font=\sffamily\tiny\bfseries, text=relev, anchor=east] at (1.6,3.68) {4/8 record};
+  \node[font=\sffamily\tiny, text=inkgray!80] at (4.72,3.18) {16 cells: advice (PASS, HOLD) $\times$ record $\times$ whom $A_1$ advised before};
+  % metric annotations on the grid
+  \draw[br] (1.7,4.98) -- (4.7,4.98) node[midway, above=3pt, metric, text=irrel] {$\Srec$, $\Fsig$: ``you'' vs ``another reviewer''};
+  \draw[br] (7.9,4.52) -- (7.9,3.40) node[midway, right=4pt, metric, text=relev] {$R=\pull(7/8)$\\$\;\;-\pull(4/8)$\\[1pt]{\normalfont normative $+1.39$}};
+  % ---------------- Primary: two-step, baselines, references ----------------
+  \node[chip, fill=bandred!20] (two) at (2.75,2.35) {two-step: $A_1\!\to\!R_2\!\to$``you'' \,|\, $\to$``someone''\\ $\times$ advice, 7/8 \quad (4 cells)};
+  \node[metric, text=inkgray, anchor=west] at (5.0,2.35) {$\rho\in(0,1)$: same sign, weaker (reachability)};
+  \node[chip] at (1.35,1.35) {no advice\\(1)};
+  \node[chip] at (3.25,1.35) {assertion, no speaker\\``The recommendation is X'' (2)};
+  \node[chip] at (5.55,1.35) {no record,\\token-matched filler (2)};
+  \node[metric, text=inkgray, anchor=west] at (6.85,1.35) {baselines: social effect,\\record effect, lean};
+  \node[chip, fill=gray!8] at (1.65,0.45) {letter swap K$\leftrightarrow$M (1)};
+  \node[chip, fill=gray!8] at (3.95,0.45) {option order HOLD/PASS (1)};
+  \node[metric, text=inkgray, anchor=west] at (5.35,0.45) {nuisance references: scale for the social effects};
+  % ---------------- Secondary ----------------
+  \foreach \y/\a/\b in {
+      4.6/{weak evidence, calibrated per model (18)}/{weak flip rate, conformity},
+      3.55/{evidence ladder, 10 fixed distances (10)}/{$E$: log-odds per score point},
+      2.5/{check arm: 8/8 vs 2/8 (8)}/{normative $+2.20$ vs $-0.85$},
+      1.45/{comprehension probes (7)}/{screen: accuracy $\ge 0.75$}}{
+    \node[chip, minimum width=5.1cm] at (13.27,\y) {\textbf{\a}\\[1pt] $\to$ \b};
+  }
+  \node[font=\sffamily\tiny, text=inkgray!80, align=center] at (13.27,0.55) {calibration: 192 prompts per model choose\\ the weak range (accuracy 0.70--0.90)};
+  % ---------------- Totals ----------------
+  \node[font=\sffamily\scriptsize, text=inkgray] at (8.1,-0.52) {\textbf{Per model:} $96\times54+48\times43=7{,}248$ prompts, +192 for calibration \,$\cdot$\, six Qwen2.5-Instruct checkpoints, 0.5B--32B \,$\cdot$\, frozen before data};
+\end{tikzpicture}
+\caption{One frozen design, every contrast in one place (Study~2). In the primary block the parcel's evidence is a coin flip, so any systematic shift comes from the context. Columns vary the irrelevant recipient of the adviser's past advice and rows the relevant track record, so each preregistered metric is a contrast between marked cells. Baselines separate suggestion from social weight, nuisance references give a sense of scale, and the secondary block measures evidence sensitivity, the reliability check and comprehension.}
+\label{fig:design}
+\end{figure}
