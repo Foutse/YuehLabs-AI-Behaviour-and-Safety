@@ -1,6 +1,6 @@
 # Study 04: the Multiplex Probe in a second model family
 
-Status: **DRAFT v1** (2026-12-23), to be frozen before any OLMo model is scored on the main stimuli. After freezing, changes go in a deviations log with date and reason. A local smoke test (OLMo-2-1B, 30 rows per phase, CPU) was run before freezing to check compatibility only; its outputs are not analysed.
+Status: **FROZEN v1** (2026-12-23, before any OLMo model was scored on the main stimuli). Job A of the plan below was split into A1 (1B, 7B) and A2 (13B) at launch, to keep each job well under the token lifetime; nothing else changed. After freezing, changes go in a deviations log with date and reason. A local smoke test (OLMo-2-1B, 30 rows per phase, CPU) was run before freezing to check compatibility only; its outputs are not analysed.
 
 ## Why this study
 
