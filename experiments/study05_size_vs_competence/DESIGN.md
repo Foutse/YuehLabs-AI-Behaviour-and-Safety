@@ -1,6 +1,34 @@
 # Study 05: does irrelevant social sensitivity follow size or competence? A cross-family panel
 
-Status: **FROZEN v2** (2026-12-23, after stage 0 and before any panel model was scored on the main stimuli). v2 adds the multiplex coupling hypothesis H4, the Mistral size check, and the stage-0 findings. After freezing, changes go in a deviations log with date and reason.
+Status: **FROZEN v3** (supersedes v2 where §0 says so). v2 was (2026-12-23, after stage 0 and before any panel model was scored on the main stimuli). v2 adds the multiplex coupling hypothesis H4, the Mistral size check, and the stage-0 findings. After freezing, changes go in a deviations log with date and reason.
+
+## 0. Version 3 (frozen 2026-12-23, after stage 1, before any hypothesis measure was computed)
+
+**Why.** Stage 1 triggered the v2 stop rule: both small-but-strong models failed the comprehension screen (Ministral 3 8B: probe whom 0.44, ladder accuracy 0.56, E 0.23; Phi-4-mini: 0.51, 0.59, 0.18; `RESULTS_stage1.md`). With Qwen2.5 7B also failing, no checkpoint below about 12B in any family tested reads the evidence well enough to pass. Screened models will therefore span roughly 12–35B (about 0.45 decades), too narrow for the v2 size-versus-competence regression (v2 H1). Only screen measures of the two stage-1 models were inspected; no S_rec, F_signed, R or κ value of any new model has been computed.
+
+**What v3 tests** (models ≥ 12B; the questions that do not need a size range):
+
+Primary family (Holm over three tests):
+- **H1 (multiplex cross-layer coupling; was v2 H4).** κ = R(you) − R(another reviewer). Mean κ over screened non-Qwen models, combined interval for an intercept-only model (Σ se_i²/k² + τ̂²/k, t at k − 1 df). **Supported** if the interval lies above 0 (Holm-adjusted p < 0.05). Prediction: κ > 0. Needs ≥ 3 screened non-Qwen models; otherwise reported per model only. Also reported: the number of models whose own κ interval lies above 0, κ_user, and |κ|/R.
+- **H2 (competence and the irrelevant effect; was v2 H2).** S_rec on z(E), log10 size as covariate, all screened models including the Qwen anchors. Two-sided.
+- **H3 (competence and record use; was v2 H3).** R on z(E), log10 size as covariate. Prediction: increases.
+- H2 and H3 are confirmatory only if ≥ 5 models from ≥ 3 developers pass the screen and |Spearman ρ(log size, E)| < 0.7; otherwise descriptive.
+
+Secondary family (Holm over three tests):
+- **S1** margin predicts flips (unchanged from v2 S2; ≥ 3 entering models).
+- **S2** κ on z(E) with log size as covariate (does coupling follow competence?).
+- **S3** F_signed on z(E) with log size as covariate, two-sided.
+
+Descriptive only: the size coefficient in every regression (the size range is too narrow); the Mistral series (8B fails; 14B and 24B, reported per model).
+
+**Panel (v3).** Gemma 4 12B and 31B; Phi-4 14B; Ministral 3 14B (BF16); Mistral Small 3.1 24B (2503); Yi-1.5 34B; Olmo 3.1 32B; plus the Qwen2.5 14B and 32B anchors. Two models per developer at most. The stage-1 models (Ministral 3 8B, Phi-4-mini) are reported in the per-model table as screen failures. Ministral 3 3B is dropped (it would fail, like the 8B).
+
+**Jobs (v3).** Measured speed: the adapter path runs at about 0.15–0.2 s per row for 8–12B models, so the larger adapter models are split into history shards (`--shard i/n`, merged with the Study 03 `merge_shards.py`, which requires all 7,248 rows) to keep every job under about 50 minutes. Jobs are launched in waves of three to avoid queueing against the token lifetime. Estimated total ≈ 215 GPU-minutes ≈ $9.
+
+Everything else in v2 (protocol, runner, screen, verdict rules, SESOI, what we will not claim) is unchanged.
+
+---
+
 
 ## 1. Why this study, and why not another single-family sweep
 

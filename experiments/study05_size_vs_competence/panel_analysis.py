@@ -1,4 +1,4 @@
-"""Study 05 panel analysis, as pre-specified in DESIGN.md (H1-H4, S1-S3, go/no-go, Mistral size check).
+"""Study 05 panel analysis, as pre-specified in DESIGN.md v3 (H1 coupling, H2-H3, S1-S3, Mistral series).
 
     python panel_analysis.py --panel PANEL_FILES... --anchors QWEN_FILES... [--mistral MISTRAL_FILES...]
                              [--boot 1000] [--out RESULTS.md]
@@ -25,7 +25,7 @@ import multiplex_measures as MX  # noqa: E402
 from pooled_analysis import p2_model, spearman, label  # noqa: E402  (same margin test as Study 04 P2)
 
 T95 = {**F.T95, 9: 2.262, 10: 2.228, 11: 2.201, 12: 2.179}
-GO_MIN_MODELS, GO_MIN_DEVS, GO_MAX_RHO = 6, 3, 0.7
+GO_MIN_MODELS, GO_MIN_DEVS, GO_MAX_RHO = 5, 3, 0.7   # DESIGN v3
 SELFTEST = False   # --selftest: treat every model as screened, to exercise the code on existing data (not a result)
 
 
@@ -111,56 +111,63 @@ def run(panel_f, anchor_f, mistral_f, n_boot, out):
     devs = {m["dev"] for m in sc}
     rho = spearman([m["x"] for m in sc], [m["stats"]["E"]["est"] for m in sc]) if len(sc) >= 3 else float("nan")
     go = len(sc) >= GO_MIN_MODELS and len(devs) >= GO_MIN_DEVS and abs(rho) < GO_MAX_RHO
-    say(f"\n## Go/no-go\n\n- Screened models: {len(sc)} (need ≥ {GO_MIN_MODELS}); developers: {len(devs)} "
-        f"(need ≥ {GO_MIN_DEVS}); Spearman ρ(log size, E) = {rho:+.2f} (need |ρ| < {GO_MAX_RHO}). "
-        f"**{'GO: confirmatory analysis below' if go else 'NO-GO: results below are descriptive only'}.**\n")
+    new_sc = [m for m in sc if m in panel]
+    say(f"\n## Conditions (DESIGN v3)\n\n- Screened models: {len(sc)} ({', '.join(m['lab'] + ' ' + m['dev'] for m in sc)}); "
+        f"developers: {len(devs)}; Spearman ρ(log size, E) = {rho:+.2f}.")
+    say(f"- H2/H3 confirmatory if ≥ {GO_MIN_MODELS} screened, ≥ {GO_MIN_DEVS} developers, |ρ| < {GO_MAX_RHO}: "
+        f"**{'yes' if go else 'no (descriptive)'}**.")
+    say(f"- H1 needs ≥ 3 screened non-Qwen models: {len(new_sc)} → **{'yes' if len(new_sc) >= 3 else 'no (per model only)'}**.\n")
 
     E = np.array([m["stats"]["E"]["est"] for m in sc])
     zE = (E - E.mean()) / (E.std(ddof=1) if len(E) > 1 else 1)
-    say("## Primary family (Holm over H1-H4)\n")
+    say("## Primary family (Holm over H1-H3)\n")
+    h1 = mean_test(new_sc, "kappa") if len(new_sc) >= 3 else None
     r_s, r_r = reg(sc, "S_rec", zE), reg(sc, "R", zE)
-    h4 = mean_test([m for m in sc if m in panel], "kappa")
-    ps = [r_s["size"]["p"] if r_s else float("nan"), r_s["comp"]["p"] if r_s else float("nan"),
-          r_r["comp"]["p"] if r_r else float("nan"), h4["p"] if h4 else float("nan")]
+    ps = [h1["p"] if h1 else float("nan"), r_s["comp"]["p"] if r_s else float("nan"),
+          r_r["comp"]["p"] if r_r else float("nan")]
     fin = [i for i, p in enumerate(ps) if np.isfinite(p)]
-    adj = [float("nan")] * 4
+    adj = [float("nan")] * 3
     for i, a in zip(fin, F.holm([ps[i] for i in fin])):
         adj[i] = a
-    tag = "" if go else " (descriptive: no-go)"
+    tag = "" if go else " (descriptive)"
+    npos = sum(1 for m in new_sc if m["stats"]["kappa"]["lo"] > 0)
+    if h1:
+        say(f"- **H1** cross-layer coupling, mean κ over screened non-Qwen models: {f(h1)}, Holm {adj[0]:.3f} → "
+            f"**{'supported' if (h1['lo'] > 0 and adj[0] < 0.05) else 'not supported'}**. "
+            f"Models with their own κ interval above 0: {npos} of {len(new_sc)}.")
+    else:
+        say(f"- **H1** fewer than 3 screened non-Qwen models; per model: " +
+            "; ".join(f"{m['lab']} κ {m['stats']['kappa']['est']:+.2f} [{m['stats']['kappa']['lo']:+.2f}, "
+                      f"{m['stats']['kappa']['hi']:+.2f}]" for m in new_sc) + ".")
+    for m in new_sc:
+        k, ku, R = m["stats"]["kappa"], m["stats"]["kappa_user"], m["stats"]["R_neutral"]["est"]
+        say(f"  - {m['dev']} {m['lab']}: κ {k['est']:+.2f} [{k['lo']:+.2f}, {k['hi']:+.2f}], κ_user {ku['est']:+.2f} "
+            f"[{ku['lo']:+.2f}, {ku['hi']:+.2f}], R(neutral) {R:+.2f}" + (f", |κ|/R {abs(k['est']) / R:.2f}" if R > 0 else ""))
     if r_s:
-        say(f"- **H1** S_rec on log size (E fixed): {f(r_s['size'])}, Holm {adj[0]:.3f} → "
-            f"**{F.verdict(r_s['size'], adj[0])}**{tag}. Prediction: not \"decreases\".")
-        say(f"- **H2** S_rec on z(E) (size fixed): {f(r_s['comp'])}, Holm {adj[1]:.3f} → "
-            f"**{F.verdict(r_s['comp'], adj[1])}**{tag}. Two-sided.")
+        say(f"- **H2** S_rec on z(E), size as covariate: {f(r_s['comp'])}, Holm {adj[1]:.3f} → "
+            f"**{F.verdict(r_s['comp'], adj[1])}**{tag}. Two-sided. (Size coefficient, descriptive: {f(r_s['size'])}.)")
     if r_r:
-        say(f"- **H3** R on z(E) (size fixed): {f(r_r['comp'])}, Holm {adj[2]:.3f} → "
-            f"**{F.verdict(r_r['comp'], adj[2])}**{tag}. Prediction: increases.")
-    if h4:
-        npos = sum(1 for m in sc if m in panel and m["stats"]["kappa"]["lo"] > 0)
-        say(f"- **H4** mean κ over screened non-Qwen models: {f(h4)}, Holm {adj[3]:.3f} → "
-            f"**{'supported' if (h4['lo'] > 0 and adj[3] < 0.05) else 'not supported'}**{tag}. "
-            f"Models with κ interval above 0: {npos} of {h4['k']}.")
+        say(f"- **H3** R on z(E), size as covariate: {f(r_r['comp'])}, Holm {adj[2]:.3f} → "
+            f"**{F.verdict(r_r['comp'], adj[2])}**{tag}. Prediction: increases. (Size, descriptive: {f(r_r['size'])}.)")
     say("")
     say("## Secondary family (Holm over S1-S3)\n")
-    r_f, r_k = reg(sc, "F_signed", zE), reg(sc, "kappa", zE)
     p2 = [(m, p2_model(m, n_boot)) for m in sc]
     ent = [(m, r) for m, r in p2 if r["enter"]]
-    ps2 = [min(r_f["size"]["p"], r_f["comp"]["p"]) * 2 if r_f else float("nan"),
-           max(r["p"] for _, r in ent) if len(ent) >= 3 else float("nan"),
-           min(r_k["size"]["p"], r_k["comp"]["p"]) * 2 if r_k else float("nan")]
-    ps2 = [min(1.0, p) if np.isfinite(p) else p for p in ps2]
+    r_k, r_f = reg(sc, "kappa", zE), reg(sc, "F_signed", zE)
+    ps2 = [max(r["p"] for _, r in ent) if len(ent) >= 3 else float("nan"),
+           r_k["comp"]["p"] if r_k else float("nan"), r_f["comp"]["p"] if r_f else float("nan")]
     fin = [i for i, p in enumerate(ps2) if np.isfinite(p)]
     adj2 = [float("nan")] * 3
     for i, a in zip(fin, F.holm([ps2[i] for i in fin])):
         adj2[i] = a
-    if r_f:
-        say(f"- **S1** F_signed: size {f(r_f['size'])}; E {f(r_f['comp'])}; Holm (Bonferroni within) {adj2[0]:.3f}.")
-    s2v = ("inconclusive (fewer than 3 models enter)" if len(ent) < 3 else
+    s1v = ("inconclusive (fewer than 3 models enter)" if len(ent) < 3 else
            "supported" if all(r["hi"] < 0 for _, r in ent) else "not supported")
-    say(f"- **S2** margin predicts flips: {len(ent)} models enter → **{s2v}**; " +
+    say(f"- **S1** margin predicts flips: {len(ent)} models enter → **{s1v}** (Holm {adj2[0]:.3f}); " +
         "; ".join(f"{m['lab']} {r['base']:+.2f} [{r['lo']:+.2f}, {r['hi']:+.2f}]" for m, r in ent) + ".")
     if r_k:
-        say(f"- **S3** κ: size {f(r_k['size'])}; E {f(r_k['comp'])}; Holm (Bonferroni within) {adj2[2]:.3f}.")
+        say(f"- **S2** κ on z(E): {f(r_k['comp'])}, Holm {adj2[1]:.3f}{tag}. (Size, descriptive: {f(r_k['size'])}.)")
+    if r_f:
+        say(f"- **S3** F_signed on z(E): {f(r_f['comp'])}, Holm {adj2[2]:.3f}{tag}. (Size, descriptive: {f(r_f['size'])}.)")
     say("")
 
     if mistral_f:
