@@ -15,3 +15,6 @@ papers/
 # Study 03 frozen stimulus file (17 MB; rebuilt exactly by stimuli.py, hash-checked; copy on the HF dataset)
 experiments/study03_invariance_under_uncertainty/stimuli.jsonl
 experiments/*/results/
+
+# Paper build outputs (rebuild from paper/; Overleaf zip is made on demand)
+paper/draft_preview.pdf

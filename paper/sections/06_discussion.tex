@@ -1,0 +1,43 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Scale buys confidence, not invariance.} Across both studies, the irrelevant social relation acts on Qwen2.5-Instruct decisions at every size from 1.5B up. Its effect in log-odds does not shrink across a 64-fold range of size. In Study~1 it was hidden by evidence: once the relevant signal dominates, irrelevant shifts no longer change the decision, and flip-based metrics report robustness. In Study~2, with the evidence removed, the same relation moves decisions in the largest models at least as much as in the small ones. This agrees with the finding that instruction tuning mainly adds margin \citep{demarez2026decomposing}, and extends it from social pressure presented as relevant to context that is normatively irrelevant. For safety evaluation, the practical consequence is that invariance measured on easy items does not transfer to uncertain ones. Reports should give continuous shifts alongside flip rates, and probability-scale declines in bias should be checked on the log-odds scale.
+
+\paragraph{Sensitivity grows in general.} Scale does bring real use of the relevant track record, from 14B on, consistent with irrelevant-attribute effects that emerge only at larger sizes \citep{ganguli2023capacity}. But it brings that use together with a larger irrelevant effect. It overshoots the normative weight, and it comes with persistent following of worse-than-chance advisers and an increasingly confident default answer on true ties. From 7B up, the irrelevant relation is worth a roughly constant fraction of a score point of evidence. Within this family, what larger models gain is sensitivity to relevant and irrelevant structure alike, not the ability to tell them apart.
+
+\paragraph{No single bias.} The direction of the recipient effect changes between neighbouring checkpoints: self-favouring at 1.5B, 3B and 32B, other-favouring at 14B. A study that tested a single model could report a self-preference or an other-preference with equal confidence. This argues for treating checkpoints as the unit of inference and for reporting sign heterogeneity explicitly, as our verdict rules do.
+
+\paragraph{What the multiplex formalism added.} Writing stimuli as operators on a multiplex graph had three practical benefits:
+\begin{itemize}
+\item every contrast is a single, typed change whose support is known;
+\item the commutation check guarantees that composed manipulations render to identical text whatever the order in which they are applied, which rules out serialisation confounds by construction;
+\item the two-step relation turned a qualitative intuition (the relation matters because it reaches ``you'') into a testable ratio, which came out as predicted in four of five models.
+\end{itemize}
+The same representation extends naturally to multi-agent settings, where agents are linked by several typed relations (trust, advice, communication) and invariance becomes a statement about which layers carry influence.
+
+\subsection{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}
+\item \textbf{One family, six checkpoints.} Slopes describe these checkpoints, which also differ in training compute and data. Model-level scatter is large ($\hat\tau$ 0.36--1.19), so slope intervals are wide. Adding checkpoints, not items, is the remedy.
+\item \textbf{The only significant scaling verdict rests on a bfloat16 model.} The per-item precision criterion failed at 7B and 14B, while the primary metrics moved by at most 0.04. In hindsight, the criterion should be relative to $|m|$, which reaches 10 or more in large models.
+\item \textbf{Comprehension.} Only 14B and 32B passed the comprehension screen. Below 14B, the irrelevant cue was read, but not reliably as the distinct relation intended. The small-model effects may partly reflect confusion between ``you'', ``the user'' and ``someone''.
+\item \textbf{H3 was ill-posed.} A ratio to evidence sensitivity is undefined for models that ignore evidence. Future designs should restrict it to models with $E$ credibly above zero, or test $\log\Srec - \log E$.
+\item \textbf{Forced single-word answers.} Log-probability scoring of two options does not capture free-form reasoning. Agreement with greedy generation was complete except near zero margin at 32B.
+\item \textbf{Normative values are reference points.} The beta-binomial values assume independence between the adviser's and the model's information, and log-probabilities are not calibrated probabilities.
+\end{itemize}
+
+\subsection{Future work}
+
+\begin{itemize}
+\item More checkpoints: Qwen2.5-72B, the Qwen3 series, and a second family.
+\item A base versus instruct comparison, to separate instruction tuning from scale.
+\item A multi-agent study on a multiplex network, testing whether influence flows through identity and history layers rather than reliability layers.
+\end{itemize}
+
+\section{Conclusion}
+
+In a review task where the right answer is fixed by evidence, larger Qwen2.5 models stop changing their decisions when irrelevant social context changes. They do so because they become confident, not because they stop being moved. With the evidence removed, an irrelevant relation, namely whom an adviser advised before, moves decisions at every size from 1.5B to 32B, with no sign of shrinking and with a direction that varies between checkpoints. Relevant track-record use arrives late and overshoots. Robustness to irrelevant social context should be tested where evidence is weak, measured in log-odds, and read against a normative benchmark.
+
+\section*{Reproducibility}
+Stimuli are generated by a standard-library Python generator from a fixed seed and verified by hash. Scoring, analysis and job scripts, the frozen designs with deviation logs, and raw per-prompt outputs are available \TODO{repository and dataset links}. Total compute was about 4.6 A100-hours for Study~2 and 0.7 for Study~1 \TODO{confirm against billing}.

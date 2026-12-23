@@ -16,7 +16,7 @@ Raw results: private HF dataset `YuehLabs/study03-runs`, `results/`. Stimulus ha
 
 1. **Scale does not remove the irrelevant recipient effect.**
    - Its magnitude S_rec rises across sizes: 0.15 → 0.57 → 1.36 → 0.75 → 1.49 → 2.04 log-odds.
-   - The pre-registered slope over all six models is **"increases"**: +0.92 per tenfold size [+0.25, +1.59], Holm p = 0.039.
+   - The pre-registered slope over all six models is **"increases"**: +0.92 per tenfold size [+0.24, +1.59], Holm p = 0.039.
    - **This verdict depends on 32B.** 32B ran in bf16, which the frozen precision rule makes exploratory. Over the five float32 models (0.5B–14B) the slope is +0.77 [−0.29, +1.83]: **inconclusive**.
 2. **The direction of the tie-break is not predictable from size.**
    - F_signed by size: 0.00, +0.30, +0.53, 0.00, −0.62, +1.16.
@@ -37,7 +37,7 @@ The comprehension screen requires probe accuracy ≥ 0.75 on the whom-probe and 
 
 | Hypothesis | Metric | All six models | Float32 only (0.5B–14B) |
 |---|---|---|---|
-| H1a, magnitude | S_rec | +0.92 [+0.25, +1.59], τ̂ = 0.36, Holm p = 0.039: **increases** | +0.77 [−0.29, +1.83]: inconclusive |
+| H1a, magnitude | S_rec | +0.92 [+0.24, +1.59], τ̂ = 0.36, Holm p = 0.039: **increases** | +0.77 [−0.29, +1.83]: inconclusive |
 | H1b, direction | F_signed | +0.20 [−1.02, +1.42], τ̂ = 0.65: inconclusive | −0.38 [−1.57, +0.81]: inconclusive |
 | H2, relevant use | R | +1.90 [−0.33, +4.12], τ̂ = 1.19: not supported | +0.63 [−0.19, +1.45]: not supported |
 | H3, relative sensitivity | S_rec/E | not estimable (E ≈ 0 at 0.5B and 1.5B) | not estimable |
@@ -87,7 +87,7 @@ The relational effect is real in every model from 1.5B up, but it is not one eff
   - Swapping the adviser letters moves it by 0.05–0.37.
 - **An unattributed recommendation outweighs an attributed one.**
   - "The recommendation for this parcel is X" pulls more than "Adviser K recommends X" with a record, by −0.4 to −4.4 log-odds, up to 14B. At 32B the two are equal (−0.31).
-  - Only at 32B does adding a track record increase following (record effect +4.46).
+  - Adding a track record increases following only at 32B (record effect +4.46) and at 0.5B (+0.81, a model that barely uses context); from 1.5B to 14B it lowers following.
   - This matches Hu & Qu's finding that most "conformity" needs no speaker.
 - **Weak evidence.**
   - 0.5B, 1.5B and 3B are at chance on the weak items ("weak at floor"). Their weak-condition metrics are not interpretable.

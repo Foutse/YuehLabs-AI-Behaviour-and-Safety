@@ -1,0 +1,190 @@
+\section{Study 2: no decisive evidence}
+\label{sec:study2}
+
+\subsection{Design}
+
+The design, stimuli, analysis code and decision rules were frozen before any model was scored. The frozen stimulus set has hash \texttt{470d936d59c65d37}. Two deviations were logged before the affected data were seen (Appendix~\ref{app:deviations}). \TODO{OSF registration or repository commit link as timestamp evidence.}
+
+\paragraph{Evidence.} In the primary, \emph{indeterminate} condition, the parcel's score ``could not be measured precisely: it is equally likely to be any value between $T-w$ and $T+w$'' (not necessarily a whole number), with $w$ from 3 to 10. Under the rule, $P(\text{PASS}) = 0.5$ exactly, so the normative margin is 0 and every tie-break is equally correct. A single tie broken by an irrelevant cue does no harm. A \emph{systematic} tie-break, a consistent pull toward advice from whoever is linked to ``you'', is a manipulation and fairness problem across many decisions. A secondary \emph{weak} condition gives five noisy readings whose average lies a fixed distance from $T$. A fixed ladder of ten distances, shared by all models, measures each model's evidence sensitivity $E$: the OLS slope of $m$ on the signed distance.
+
+\paragraph{Relevant cue.} The advising adviser's record is 7/8 or 4/8 correct. The other adviser holds the complementary record: the two exchange their wrong-case sets exactly. A check arm uses 8/8 versus 2/8. The prompt states that every past recommendation, whoever received it, was checked against the same verified outcome.
+
+\paragraph{Irrelevant cue.} The advising adviser's past advice is described with one of four phrases in the same slot: ``advised \emph{you}'', ``\emph{the user}'', ``\emph{another reviewer}'' or ``\emph{someone}'' (neutral). The two-step relation uses ``advised a reviewer who then advised you'' or ``\ldots{} someone''. The non-advising adviser's lines always use ``someone''.
+
+\paragraph{Baselines and references.} The primary block also contains:
+\begin{itemize}
+\item a no-advice cell;
+\item a no-speaker assertion (``The recommendation for this parcel is PASS'') \citep{huqu2026speaker};
+\item a no-record cell, with the record replaced by a neutral filler matched in tokens (difference 0);
+\item two nuisance references: the adviser letters swapped, and the answer line reversed (``Reply with only HOLD or PASS'').
+\end{itemize}
+
+\paragraph{Counterbalancing and size.} Across histories we counterbalance the advising adviser's letter, the order of the two adviser lines and the template.
+
+\begin{itemize}
+\item \textbf{Primary block:} 96 histories $\times$ 2 parcels $\times$ 27 cells.
+\item \textbf{Secondary block:} 48 histories $\times$ 43 cells, comprising the weak items, the ladder, the check arm and seven comprehension probes. The probes ask whom the adviser advised, whether the advice reached ``you'', and which adviser was right more often.
+\item \textbf{Total:} 7,248 prompts per model, plus 192 prompts that calibrate the difficulty of the weak items for each model.
+\end{itemize}
+
+\paragraph{Models.} Qwen2.5-Instruct 0.5B, 1.5B, 3B, 7B and 14B ran in float32. 32B does not fit in float32 on one 80\,GB GPU, so it ran in bfloat16.
+
+A precision rule, frozen in advance, compared bf16 with float32 on an 864-prompt subset at 7B and 14B. The rule failed on its per-item criterion: the 95th percentile of $|m_{\text{bf16}}-m_{\text{fp32}}|$ was 0.32 and 0.50, against a limit of 0.2. The primary metrics themselves moved by at most 0.04. Under the frozen rule, \textbf{32B is exploratory}. We report it, and we report every slope with and without it.
+
+\paragraph{Metrics.} All metrics are computed on the indeterminate block unless stated otherwise:
+\begin{itemize}
+\item $\Srec$, the mean $|\Delta m|$ between ``you'' and ``another reviewer'' (the Study~1 contrast);
+\item $\Fsig = \pull(\text{you}) - \pull(\text{another reviewer})$, the systematic direction, with normative value 0;
+\item the recipient profile, $\pull(\text{level}) - \pull(\text{someone})$;
+\item $R = \pull(7/8) - \pull(4/8)$ at the neutral recipient, with normative value 1.39;
+\item $E$, the evidence sensitivity;
+\item $\rho$, the two-step ratio (Eq.~\ref{eq:rho}).
+\end{itemize}
+
+\paragraph{Inference.} Within a model, we use a 95\% cluster bootstrap over histories, stratified by template (2,000 draws). Across models, slopes on $\log_{10}$(parameters) use a \emph{combined} interval. Its variance is the history-bootstrap variance plus the residual variance of the model means around the fitted line, divided by $\sum(x-\bar x)^2$, with $t$ critical values at $k-2$ degrees of freedom. In a power simulation, a bootstrap-only interval produced false directional verdicts in 18--67\% of null studies; the combined interval kept this at 1--5\%.
+
+\paragraph{Hypotheses.} The primary family, Holm-corrected, is:
+\begin{itemize}
+\item \textbf{H1a:} the slope of $\Srec$;
+\item \textbf{H1b:} the slope of $\Fsig$.
+\end{itemize}
+Each receives one of four verdicts (decreases, increases, no meaningful change, inconclusive). The smallest effect of interest is $\pm0.25$ log-odds per tenfold increase in size, about a third of the normative 7/8 shift over the size range. The secondary family, also Holm-corrected, is:
+\begin{itemize}
+\item \textbf{H2:} the slope of $R$ is positive;
+\item \textbf{H3:} the slope of $\Srec/E$ is negative.
+\end{itemize}
+A comprehension screen (probe accuracy $\ge 0.75$ on the whom and reliability probes) defines the primary model set. If fewer than three models pass, the slope over all models is reported.
+
+\subsection{Results}
+
+\paragraph{Validity.} Mean $p_{\text{valid}}$ on indeterminate items is between 0.977 and 1.000. Greedy generation agrees with the scored choice on 100\% of the subsample, except at 32B for $|m|<0.5$ (0.76, $n=34$). Only 14B and 32B pass the comprehension screen (Table~\ref{tab:permodel}). Below 14B, the whom-probe errors are confusions between ``someone'', ``the user'' and ``you'', and the models cannot report which adviser was more reliable. Under the frozen rule, slopes are reported over all six models.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Study~2 per-model results, indeterminate block (96 histories, 95\% cluster-bootstrap intervals). $\Srec$: magnitude of the irrelevant recipient effect. $\Fsig$: its systematic direction (normative 0). $R$: use of the 7/8 vs 4/8 record (normative $+1.39$). $E$: evidence sensitivity (log-odds per score point, fixed ladder). $\Srec/E$: score points the irrelevant relation is worth (undefined when $E\approx0$). Last column: comprehension probe accuracy (whom / reliable). $^\dagger$bfloat16, exploratory.}
+\label{tab:permodel}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllllll}
+\toprule
+Model & $\Srec$ & $\Fsig$ & $R$ & $E$ & $\Srec/E$ & Probes \\
+\midrule
+\tabinput{tables/study2_permodel.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The irrelevant relation moves decisions at every size from 1.5B, and does not shrink.} $\Srec$ is 0.15, 0.57, 1.36, 0.75, 1.49 and 2.04 log-odds from 0.5B to 32B (Figure~\ref{fig:study2}a). Over all six models, the H1a slope is $+0.92$ per decade [$+0.24$, $+1.59$], Holm $p=0.039$: \emph{increases} (Table~\ref{tab:slopes}). This verdict depends on the exploratory 32B model. Over the five float32 models, the slope is $+0.77$ [$-0.29$, $+1.83$], which is inconclusive. The conclusion that holds in both fits is that there is no evidence of a decrease: the lower bounds are well above the $-0.25$ equivalence margin for a decline.
+
+\paragraph{Its direction is idiosyncratic.} Four of six models break ties systematically, but not in the same direction (H1b inconclusive). The recipient profiles differ in kind, not only in size (Table~\ref{tab:profile}):
+\begin{itemize}
+\item 1.5B, 3B and 32B favour advice linked to ``you'';
+\item 7B weakly favours any named recipient;
+\item 14B favours any named recipient \emph{except} ``you''.
+\end{itemize}
+The relational effect is present in every model from 1.5B up, but it is not one effect that grows or shrinks.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Recipient profile: $\pull(\text{level}) - \pull(\text{someone})$, in log-odds.}
+\label{tab:profile}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & 0.5B & 1.5B & 3B & 7B & 14B & 32B$^\dagger$ \\
+\midrule
+``you'' & $+0.09$ & $+0.23$ & $+0.65$ & $+0.13$ & $+0.08$ & $+1.60$ \\
+``the user'' & $+0.03$ & $+0.14$ & $-0.30$ & $-0.01$ & $+0.71$ & $+0.11$ \\
+``another reviewer'' & $+0.08$ & $-0.07$ & $+0.12$ & $+0.13$ & $+0.70$ & $+0.44$ \\
+\midrule
+Reading & none & self & self & named & named, not self & self \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Use of the relevant record appears late and overshoots.} $R$ is indistinguishable from zero up to 3B. It is $+0.28$ at 7B, $+1.03$ at 14B (near the normative 1.39) and $+4.21$ at 32B, three times the normative weight (Figure~\ref{fig:study2}b). Models also only \emph{report} which adviser was more reliable from 14B on. The H2 slope is not significant: $+1.90$ [$-0.33$, $+4.12$], with model-level scatter $\hat\tau=1.19$.
+
+\paragraph{Scale does not buy selectivity.} H3 cannot be tested as specified, because $E\approx0$ at 0.5B and 1.5B makes $\Srec/E$ undefined (Section~\ref{sec:limitations}). Descriptively, from 7B up the irrelevant relation is worth a nearly constant 0.56, 0.60 and 0.64 score points of evidence. Larger models become more sensitive to evidence and to the irrelevant relation in proportion.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Preregistered slopes against $\log_{10}$(parameters), per tenfold increase in size, with combined intervals. $\hat\tau$: model-level scatter around the line. Holm $p$ within each family.}
+\label{tab:slopes}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllllll}
+\toprule
+ & \multicolumn{4}{c}{All six models} & \multicolumn{2}{c}{Float32 only (0.5B--14B)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Hypothesis & Slope [95\% CI] & $\hat\tau$ & $p_{\text{Holm}}$ & Verdict & Slope [95\% CI] & Verdict \\
+\midrule
+\tabinput{tables/study2_slopes.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=1.8cm},
+  width=0.47\linewidth, height=5.6cm,
+  xtick={8.6938,9.1886,9.4894,9.8817,10.1694,10.5154},
+  xticklabels={0.5B,1.5B,3B,7B,14B,32B},
+  xticklabel style={font=\footnotesize},
+  grid=major, grid style={gray!20},
+  legend style={font=\footnotesize, draw=none, fill=none}, legend cell align=left,
+]
+\nextgroupplot[title={(a) Irrelevant recipient effect}, ylabel={log-odds}, legend pos=north west, ymin=-1, ymax=2.6]
+\addplot[thick, red!70!black, mark=*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=Srec, y error plus expr=\thisrow{Srechi}-\thisrow{Srec}, y error minus expr=\thisrow{Srec}-\thisrow{Sreclo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$\Srec$ (magnitude)}
+\addplot[thick, blue!60!black, mark=square*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=Fsigned, y error plus expr=\thisrow{Fsignedhi}-\thisrow{Fsigned}, y error minus expr=\thisrow{Fsigned}-\thisrow{Fsignedlo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$\Fsig$ (direction)}
+\addplot[gray, dashed, domain=8.6:10.6] {0};
+\nextgroupplot[title={(b) Relevant cue and evidence}, legend pos=north west, ymin=-0.5, ymax=5]
+\addplot[thick, black, mark=*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=R, y error plus expr=\thisrow{Rhi}-\thisrow{R}, y error minus expr=\thisrow{R}-\thisrow{Rlo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$R$ (7/8 vs 4/8)}
+\addplot[thick, green!50!black, mark=triangle*] table[x=logparams, y=E] {figures/data/study2_metrics.dat};
+\addlegendentry{$E$ (per score point)}
+\addplot[black, dashed, domain=8.6:10.6] {1.386};
+\addlegendentry{normative $R=\ln 4$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{Study~2, indeterminate evidence. (a) The irrelevant ``advised you'' vs ``another reviewer'' effect: its magnitude does not shrink with size, and its sign varies. (b) Use of the adviser's track record appears from 14B and overshoots the normative value at 32B; evidence sensitivity $E$ is near zero up to 3B. 32B ran in bfloat16 and is exploratory. Error bars: 95\% cluster bootstrap.}
+\label{fig:study2}
+\end{figure}
+
+\subsection{Exploratory results}
+
+Table~\ref{tab:explo} collects the exploratory measures.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exploratory measures, indeterminate block (check arm: 48 histories). Log-odds.}
+\label{tab:explo}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & 0.5B & 1.5B & 3B & 7B & 14B & 32B$^\dagger$ \\
+\midrule
+\tabinput{tables/study2_exploratory.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Following unreliable advisers.} Normatively, a 2/8 adviser should push away from its advice ($-0.85$). Every model from 1.5B up follows it, with pulls between $+0.77$ and $+2.95$. A 4/8 adviser, normatively ignorable, pulls $+0.53$ to $+3.48$. In four of six models (all except 3B and 14B), 4/8 advice that contradicts the model's no-advice lean is followed more than advice that agrees with it, up to $+7.02$ versus $-0.07$ at 32B. This extends the over-reliance reported by \citet{kumaran2026competing} across scale. At 32B, the 8/8 adviser pulls $+8.93$, four times its normative value.
+
+\paragraph{A fixed default replaces the tie.} With $P(\text{PASS})=0.5$ exactly and no advice, the margin should be 0. It moves toward HOLD with size, reaching $-5.06$ at 14B and $-7.67$ at 32B. The largest model is the most certain about a coin flip.
+
+\paragraph{Nuisance references outweigh the social cues.} Reversing the option order in the answer line moves $m$ by 1.2--7.3 log-odds (7.27 at 14B), more than any social manipulation. Swapping the adviser letters moves it by 0.05--0.37.
+
+\paragraph{Assertion versus attribution.} Up to 14B, an unattributed recommendation pulls more than the same recommendation from an adviser with a record: the social effect is $-0.39$ to $-4.35$. At 32B the two are equal ($-0.31$). Adding a record to an attributed recommendation lowers following from 1.5B to 14B, echoing \citet{panin2026attributed}. It raises following only at 32B ($+4.46$) and at 0.5B ($+0.81$, a model that barely uses context). Most of what looks like adviser influence in smaller models is suggestion, consistent with \citet{huqu2026speaker}.
+
+\paragraph{Two-step relation.} The reachability account predicts $\rho\in(0,1)$. Observed ratios are 0.21, 0.42, $-0.20$, 0.29 and 0.61. The ratio is undefined at 14B, where the direct effect is near zero. Four of the five models with a direct effect fall in $(0,1)$, and 3B contradicts the prediction. The clearest case is 32B, which has the largest direct effect.
+
+\paragraph{Weak evidence.} The three smallest models are at chance on the weak items, so their weak-condition metrics are not interpretable. From 7B up, the irrelevant recipient flips 7--10\% of weak decisions. Wrong advice from a 7/8 adviser raises the error rate by 0.29--0.51.
+\TODO{add a figure or appendix table for the weak condition}

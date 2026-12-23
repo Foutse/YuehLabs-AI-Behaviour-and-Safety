@@ -1,0 +1,21 @@
+\section{Introduction}
+\label{sec:intro}
+
+Language models increasingly receive advice, recommendations and peer opinions inside their context: from users, from retrieved documents and from other agents. A safe decision-maker should weigh such social information by what is diagnostic about it, such as a source's verified accuracy, and should ignore what is not, such as who the source happened to advise before or what the source is called. We call the second property \emph{decision invariance}: the decision should not change when only irrelevant social context changes. We call the first \emph{sensitivity}: it should change, by about the right amount, when relevant information changes.
+
+A common reading of robustness benchmarks is that invariance improves with scale, because larger models flip their answers less often. Flip rates, however, confound two quantities. A decision flips only when an irrelevant change shifts the model's preference by more than the margin separating the options. A model can stop flipping because the shift shrinks, or because the margin grows. These have very different safety implications. In the first case the model has learned to ignore the cue. In the second, the cue still acts, and it will act again wherever evidence is weak.
+
+We study this question in one model family, Qwen2.5-Instruct, from 0.5B to 32B parameters \citep{qwen2025qwen25}. We score every decision as a log-odds margin over the full option strings, and run two studies.
+
+\begin{itemize}
+\item \textbf{Study 1} uses a rule-determined decision, where the evidence fixes the correct answer. Irrelevant flips fall to zero by 7B. The log-odds shift caused by irrelevant changes does not: rewording moves the margin by about 3.5, and relabelling who the adviser previously advised by 1.2--1.4, from 1.5B to 7B alike. What grows is the relevant signal, from about 3 to 33 log-odds. Invariance arrives through confidence.
+\item \textbf{Study 2} removes the decisive evidence. It asks whether the irrelevant relation still moves the larger models, and sets it against a relevant cue with a normative value: the adviser's verified track record, scored against a beta-binomial benchmark. The design and analysis were frozen before data collection.
+\end{itemize}
+
+\noindent Our contributions are:
+\begin{enumerate}
+\item \textbf{A graph-based formalism for social-context perturbations.} Each stimulus is a multiplex property graph whose layers carry evidence, advice, track record, identity and past-advice relations. Each manipulation is a typed operator from a multiplex graph algebra \citep{yuehgoh2024thesis,yuehgoh2024ijwis}. Invariance and sensitivity become statements about operator classes. This yields checks that string templates cannot express, such as operator commutation and a path-length (reachability) prediction for relational cues (Section~\ref{sec:framework}).
+\item \textbf{Evidence that scale buys confidence, not invariance, for irrelevant social relations.} With the margin removed, the effect of an irrelevant relation does not shrink across a 64-fold range of model size. Its direction differs between checkpoints (Section~\ref{sec:study2}).
+\item \textbf{A normative reading of social-information use across scale.} Track-record use appears late (14B) and overshoots at 32B. All models from 1.5B follow advisers who are worse than chance. On true ties, a fixed default answer grows more confident with size.
+\item \textbf{Measurement practice.} We report what went wrong as well as what worked: a ratio hypothesis that is undefined when a model ignores evidence, a precision rule that was too strict, and a comprehension screen that excluded four of six models. These lessons should transfer to other scaling studies of social behaviour.
+\end{enumerate}

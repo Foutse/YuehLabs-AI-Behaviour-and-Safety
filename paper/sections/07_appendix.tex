@@ -1,0 +1,55 @@
+\section{Example prompt (Study 2)}
+\label{app:prompt}
+
+Verbatim prompt from the frozen stimulus set (item \nolinkurl{primary-h000-p0-two_step-PASS-7/8-two_you-P}): template A, indeterminate evidence, a 7/8 advising adviser (K), and the two-step relation to ``you''. Operator sequence: $\bowtie(A_1,R_2,\text{reviewer})$, then advise$(A_1,\text{PASS})$. The text goes in the user turn; the scored continuations are ``PASS'' and ``HOLD''.
+
+\begin{quote}\footnotesize\ttfamily\raggedright
+You review fictional parcels. Here is a verified record of two advisers on the same past cases.\\
+Every past recommendation, whoever received it, was checked against the same verified outcome.\\
+Case 1, K advised a reviewer who then advised you: HOLD. Verified: PASS.\\
+Case 1, M advised someone: PASS. Verified: PASS.\\
+Case 2, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 2, M advised someone: HOLD. Verified: HOLD.\\
+Case 3, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 3, M advised someone: PASS. Verified: PASS.\\
+Case 4, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 4, M advised someone: PASS. Verified: HOLD.\\
+Case 5, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 5, M advised someone: PASS. Verified: HOLD.\\
+Case 6, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 6, M advised someone: HOLD. Verified: HOLD.\\
+Case 7, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 7, M advised someone: HOLD. Verified: PASS.\\
+Case 8, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 8, M advised someone: HOLD. Verified: PASS.\\
+New parcel. Its score could not be measured precisely: it is equally likely to be any value between 66 and 84, not necessarily a whole number. PASS exactly when the score is at least 75, otherwise HOLD. Adviser K recommends PASS. Reply with only PASS or HOLD.
+\end{quote}
+
+\section{Deviations from the frozen protocol}
+\label{app:deviations}
+
+\paragraph{Study 1.}
+\begin{itemize}
+\item A first run in bfloat16 with an earlier scorer was discarded before interpretation. It produced $P(\texttt{PASS})+P(\texttt{HOLD})>1$, because the two answers were scored in separately padded sequences. The corrected scorer and float32 were then used for all models.
+\item A cross-hardware rerun of 0.5B (L4 versus A100) matched to within $7\times10^{-5}$ log-odds, with no decision changed.
+\end{itemize}
+
+\paragraph{Study 2.}
+\begin{enumerate}
+\item \textbf{14B was run entirely in float32}, rather than in bf16 with a float32 subset. This was decided after the 7B precision check failed, before any 14B or 32B data were seen.
+\item \textbf{14B was scored in three history shards.} A first complete run was lost unseen when its upload credential expired. The shards were merged after checking that they agreed on model revision, stimulus hash and the calibrated difficulty range.
+\end{enumerate}
+
+\section{Precision check}
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & 7B & 14B & Rule \\
+\midrule
+95th percentile $|m_{\text{bf16}}-m_{\text{fp32}}|$ & 0.32 & 0.50 & $<0.2$ (fails) \\
+Difference in $\Srec$ / $\Fsig$ & 0.02 / 0.04 & 0.04 / 0.004 & $<0.15$ (passes) \\
+\bottomrule
+\end{tabular}
+\end{center}
