@@ -362,3 +362,6 @@ Implementation choices made while writing `stimuli.py` and `run_model.py`, fixed
    - **Change.** 14B fits in float32 on one A100 80 GB, so its main run uses float32. A bf16 subset is still run to report the precision comparison at 14B.
    - **32B.** It does not fit in float32 on the available hardware. It is run in bf16 and is **exploratory** under the frozen rule.
    - Decided after seeing only the precision comparison, before any 14B or 32B data.
+2. **2026-12-23: 14B is scored in three history shards (h mod 3), merged afterwards (`merge_shards.py`).**
+   - **What happened.** The first 14B job scored all prompts, but its upload failed. The job's Hugging Face token expires about an hour after launch, and the run took 83 minutes, so the data were lost unseen.
+   - **Infrastructure change only.** The stimuli, scorer and analysis are unchanged. Each shard reruns the calibration, and the merge asserts that all three shards chose the same weak range.

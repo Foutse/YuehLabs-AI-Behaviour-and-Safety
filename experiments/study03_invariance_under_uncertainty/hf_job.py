@@ -21,6 +21,7 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--plan", nargs="+", required=True)
     ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--shard", default="0/1")
     a = ap.parse_args()
     api, out = HfApi(), pathlib.Path("/tmp/results")
     out.mkdir(exist_ok=True)
@@ -33,7 +34,7 @@ def main():
         before = set(out.glob("*.jsonl"))
         r = subprocess.run([sys.executable, str(HERE / "run_model.py"), "--model", model, "--dtype", dtype,
                             "--subset", subset, "--stimuli", str(HERE / "stimuli.jsonl"),
-                            "--batch-size", str(a.batch_size), "--out-dir", str(out)])
+                            "--batch-size", str(a.batch_size), "--shard", a.shard, "--out-dir", str(out)])
         for p in sorted(set(out.glob("*.jsonl")) - before):
             dest = f"results/{a.run}/{'' if r.returncode == 0 else 'failed/'}{p.name}"
             api.upload_file(path_or_fileobj=str(p), path_in_repo=dest, repo_id=REPO, repo_type="dataset",

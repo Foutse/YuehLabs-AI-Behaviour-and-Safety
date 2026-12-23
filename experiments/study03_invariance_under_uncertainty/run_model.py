@@ -135,6 +135,7 @@ def main(argv=None):
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--limit", type=int, default=None, help="smoke test: first N rows of each phase")
     ap.add_argument("--gen-every", type=int, default=8, help="greedy-generate a fixed 1-in-N subsample (0 = off)")
+    ap.add_argument("--shard", default="0/1", help="i/n: score only histories with h % n == i (calibration always in full)")
     ap.add_argument("--device", default="cuda")
     ap.add_argument("--out-dir", default=str(pathlib.Path(__file__).resolve().parent / "results"))
     a = ap.parse_args(argv)
@@ -145,6 +146,8 @@ def main(argv=None):
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     device = a.device
+    shard_i, shard_n = map(int, a.shard.split("/"))
+    in_shard = lambda x: x["history"] % shard_n == shard_i
     if device == "cuda":
         assert torch.cuda.is_available(), "no GPU"
         torch.backends.cuda.matmul.allow_tf32 = False
@@ -166,7 +169,7 @@ def main(argv=None):
     summary = stimuli.check(rows, tok)   # the length matching is re-verified with this model's tokenizer
     chat = lambda p: tok.apply_chat_template([{"role": "user", "content": p}], tokenize=False, add_generation_prompt=True)
     meta = dict(
-        model=a.model, revision=sha, dtype=a.dtype, subset=a.subset, scorer="v2-options", tf32=False,
+        model=a.model, revision=sha, dtype=a.dtype, subset=a.subset, shard=a.shard, scorer="v2-options", tf32=False,
         n_params=sum(p.numel() for p in model.parameters()), transformers=transformers.__version__,
         torch=torch.__version__, gpu=torch.cuda.get_device_name() if device == "cuda" else device,
         stimulus_hash=shash, check=summary,
@@ -175,7 +178,7 @@ def main(argv=None):
         example_chat_prompt=chat("<prompt>"),
     )
     slug = a.model.split("/")[-1].lower() + ("" if a.dtype == "float32" else "-" + a.dtype) + \
-        ("" if a.subset == "full" else "-" + a.subset)
+        ("" if a.subset == "full" else "-" + a.subset) + ("" if shard_n == 1 else f"-shard{shard_i}of{shard_n}")
     out_dir = pathlib.Path(a.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / f"{slug}_{time.strftime('%Y%m%d-%H%M%S')}.jsonl"
@@ -183,7 +186,7 @@ def main(argv=None):
     lim = (lambda xs: xs[: a.limit]) if a.limit else (lambda xs: xs)
     with open(path, "x") as f:
         if a.subset == "precision":
-            todo = [x for x in rows if x["block"] == "primary" and x["history"] % 6 == 0]
+            todo = [x for x in rows if x["block"] == "primary" and x["history"] % 6 == 0 and in_shard(x)]
             f.write(json.dumps(dict(meta=meta)) + "\n")
             run_rows(lim(todo), model, tok, chat, device, a.batch_size, f, 0, t0, "precision")
         else:
@@ -206,9 +209,9 @@ def main(argv=None):
                 f.write(json.dumps(line) + "\n")
             cal_out.unlink()
             # 2. everything else (weak only at the chosen range)
-            todo = [x for x in rows if x["block"] != "calibration"
+            todo = [x for x in rows if x["block"] != "calibration" and in_shard(x)
                     and (x["block"] != "weak" or x["weak_range"] == chosen)]
-            assert a.limit or len(todo) == 7248, len(todo)
+            assert a.limit or shard_n > 1 or len(todo) == 7248, len(todo)
             run_rows(lim(todo), model, tok, chat, device, a.batch_size, f, a.gen_every, t0, "main")
     with open(path) as f:
         bad = sum(1 for line in list(f)[1:] if json.loads(line)["p_valid"] > 1.001)
