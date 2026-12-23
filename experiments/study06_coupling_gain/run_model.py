@@ -39,6 +39,7 @@ import stimuli  # noqa: E402  (frozen Study 03 generator; in the job bundle it s
 #    model's own forward does. Models without it (Qwen, Phi, Mistral, Olmo, Yi) are scored exactly as before.
 # 6. meta: n_params_text (decoder + head) is recorded next to n_params; size analyses use n_params_text.
 # 7. (Study 06) an empty pre-filled think block (Qwen3, EXAONE 4 non-thinking mode) passes the thinking-off assert.
+# 8. (Study 06, amendment 1) --subset screen: probe rows + the precision subset of primary rows, for the stage-1 screen.
 
 
 def load_model(name, sha, dtype, kw):
@@ -198,7 +199,7 @@ def main(argv=None):
     ap.add_argument("--model", required=True)
     ap.add_argument("--revision", default="main")
     ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
-    ap.add_argument("--subset", default="full", choices=["full", "precision"])
+    ap.add_argument("--subset", default="full", choices=["full", "precision", "screen"])
     ap.add_argument("--stimuli", default=str(pathlib.Path(__file__).resolve().parent / "stimuli.jsonl"))
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--limit", type=int, default=None, help="smoke test: first N rows of each phase")
@@ -282,7 +283,15 @@ def main(argv=None):
     t0 = time.time()
     lim = (lambda xs: xs[: a.limit]) if a.limit else (lambda xs: xs)
     with open(path, "x") as f:
-        if a.subset == "precision":
+        if a.subset == "screen":
+            # Study 06 change 8: stage-1 screen. Probe rows (all) + the fixed precision subset of primary rows
+            # (histories h % 6 == 0, used for p_valid). Scored exactly as in a full run; no calibration needed.
+            todo = [x for x in rows if (x["block"] == "probe" or (x["block"] == "primary" and x["history"] % 6 == 0))
+                    and in_shard(x)]
+            assert a.limit or shard_n > 1 or len(todo) == 336 + 864, len(todo)
+            f.write(json.dumps(dict(meta=meta)) + "\n")
+            run_rows(lim(todo), model, tok, chat, device, a.batch_size, f, a.gen_every, t0, "screen")
+        elif a.subset == "precision":
             todo = [x for x in rows if x["block"] == "primary" and x["history"] % 6 == 0 and in_shard(x)]
             f.write(json.dumps(dict(meta=meta)) + "\n")
             run_rows(lim(todo), model, tok, chat, device, a.batch_size, f, 0, t0, "precision")

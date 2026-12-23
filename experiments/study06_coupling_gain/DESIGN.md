@@ -212,6 +212,18 @@ The pilot screened models give a mean λ of 0.37, a between-model SD of about 0.
   Not run at stage 0, because their loaders and templates are standard and were rendered locally: Qwen3 32B, Gemma 3 27B, GLM-4 9B and 32B, Falcon3 10B, Granite 3.3 8B. The runner's own guards still apply at stage 1: adapter self-check, the continuation assert, and the p_valid stop.
 - Final candidate list: the 11 models in §4 that are not struck out. No gated model was added.
 
+## 9a. Amendment 1 (2026-12-23, before stage 1; no new model scored)
+
+**Why.** The §8 stage-1 price (≈ $4–5) assumed a screen-only run, but the frozen runner had no such mode: one screen criterion (p_valid_indet) is a mean over all 5,184 primary prompts, so a frozen-code screen would have meant a full run of every candidate (≈ $18–19 for 11 models). The §8 stage-2 price (≈ $1 per model) was also too low: Study 05 job times give ≈ $1 per 12B model and ≈ $2–2.5 per 32B model.
+
+**Changes.**
+1. Runner change 8: `--subset screen` scores all 336 probe rows and the fixed precision subset of primary rows (histories h % 6 == 0; 864 rows), 1,200 rows in all. Each row is scored exactly as in a full run; no other line of the runner changed.
+2. Stage 1 applies the unchanged screen thresholds (§5) to these files with `screen_report.py`: probe accuracies on all probes, p_valid_indet on the precision subset. Check before launch: on the Study 05 Gemma 4 12B file, the subset gives 0.96 / 0.94 / 0.99, identical to the full-file screen.
+3. The stage-1 screen decides only who gets a stage-2 full run and applies the §8 stop rule (< 5 pass → stop). Eligibility in §6 is still computed from the full run, as frozen, so a model that passes stage 1 can still be ineligible.
+4. Budget: stage 1 ≈ $4–5; stage 2 ≈ $1–2.5 per passing model (≈ $8–13 if 5–7 pass). The hard cap of $20 is unchanged.
+
+Nothing in §2–§7 changes. New hashes: run_model.py `c08b0006…6b9b`, screen_report.py `f018ec8b…207d`.
+
 ## 10. What we will not claim
 
 - That λ > 0 implies any harm in deployment. The task is a controlled toy decision.
