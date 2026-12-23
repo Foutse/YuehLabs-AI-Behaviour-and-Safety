@@ -1,0 +1,30 @@
+% yuehlabs.sty -- YuehLabs house colours for all lab articles.
+% Brand colours are taken from the official logo files (Yueh Labs/SVG):
+%   navy #1B2A4A (wordmark), terracotta #B5643C (LABS bar),
+%   gold #D4A53A (dot), olive #5E6B3A (green logo variant).
+% Load with \usepackage{yuehlabs} after xcolor. Use the semantic names
+% (ylaccent, irrel, relev, band*) in figures so a palette change stays one-file.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{yuehlabs}[2026/12/23 YuehLabs colours]
+\RequirePackage{xcolor}
+
+% --- Brand colours -------------------------------------------------------
+\definecolor{ylnavy}{HTML}{1B2A4A}
+\definecolor{ylterra}{HTML}{B5643C}
+\definecolor{ylgold}{HTML}{D4A53A}
+\definecolor{ylolive}{HTML}{5E6B3A}
+
+% --- Roles ---------------------------------------------------------------
+\colorlet{ylaccent}{ylnavy}          % headings, links, frames
+\colorlet{inkgray}{ylnavy!75!gray}   % secondary text and outlines
+\colorlet{irrel}{ylterra}            % irrelevant cue / departure from the norm
+\colorlet{relev}{ylolive}            % relevant cue / evidence used
+\colorlet{ylhighlight}{ylgold}       % reference values, emphasis
+
+% --- Light tints for bands, boxes and table cells -------------------------
+\colorlet{bandnavy}{ylnavy!20}
+\colorlet{bandterra}{ylterra!38}
+\colorlet{bandgold}{ylgold!45}
+\colorlet{bandolive}{ylolive!35}
+
+\endinput

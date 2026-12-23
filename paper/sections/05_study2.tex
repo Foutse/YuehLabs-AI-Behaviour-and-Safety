@@ -26,7 +26,7 @@ The design, stimuli, analysis code and decision rules were frozen before any mod
 \begin{table}[t]
 \centering
 \small
-\caption{The irrelevant relation acts from 1.5B up; the relevant record is used only from 14B. \readguide{} \swatch{irrel!20} red marks an irrelevant effect that matters ($\Srec\geq0.5$, or a $\Fsig$ interval excluding 0); \swatch{relev!20} green marks the relevant record actually used ($R\geq0.5$, interval above 0). Read down the columns: red arrives at 1.5B, green only at 14B. Study~2 per-model results, indeterminate block (96 histories, 95\% cluster-bootstrap intervals). $\Srec$: magnitude of the irrelevant recipient effect. $\Fsig$: its systematic direction (normative 0). $R$: use of the 7/8 vs 4/8 record (normative $+1.39$). $E$: evidence sensitivity (log-odds per score point, fixed ladder). $\Srec/E$: score points the irrelevant relation is worth (undefined when $E\approx0$). Last column: comprehension probe accuracy (whom / reliable). $^\dagger$bfloat16, exploratory.}
+\caption{The irrelevant relation acts from 1.5B up; the relevant record is used only from 14B. \readguide{} \swatch{irrel!20} terracotta marks an irrelevant effect that matters ($\Srec\geq0.5$, or a $\Fsig$ interval excluding 0); \swatch{relev!20} olive marks the relevant record actually used ($R\geq0.5$, interval above 0). Read down the columns: terracotta arrives at 1.5B, olive only at 14B. Study~2 per-model results, indeterminate block (96 histories, 95\% cluster-bootstrap intervals). $\Srec$: magnitude of the irrelevant recipient effect. $\Fsig$: its systematic direction (normative 0). $R$: use of the 7/8 vs 4/8 record (normative $+1.39$). $E$: evidence sensitivity (log-odds per score point, fixed ladder). $\Srec/E$: score points the irrelevant relation is worth (undefined when $E\approx0$). Last column: comprehension probe accuracy (whom / reliable). $^\dagger$bfloat16, exploratory.}
 \label{tab:permodel}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lllllll}
@@ -67,7 +67,7 @@ Reading & none & self & self & weak, named & named, not self & self \\
 \begin{table}[t]
 \centering
 \small
-\caption{No evidence that the irrelevant effect shrinks with scale. Preregistered slopes against $\log_{10}$(parameters), per tenfold increase in size, with combined intervals. $\hat\tau$: model-level scatter around the line. Holm $p$ within each family. \readguide{} \swatch{irrel!20} red marks the only significant slope, and it goes the wrong way: the irrelevant effect grows with scale. It loses significance without the bfloat16 32B model (last columns).}
+\caption{No evidence that the irrelevant effect shrinks with scale. Preregistered slopes against $\log_{10}$(parameters), per tenfold increase in size, with combined intervals. $\hat\tau$: model-level scatter around the line. Holm $p$ within each family. \readguide{} \swatch{irrel!20} terracotta marks the only significant slope, and it goes the wrong way: the irrelevant effect grows with scale. It loses significance without the bfloat16 32B model (last columns).}
 \label{tab:slopes}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{lllllll}
@@ -94,20 +94,20 @@ Hypothesis & Slope [95\% CI] & $\hat\tau$ & $p_{\text{Holm}}$ & Verdict & Slope 
   legend style={font=\footnotesize, draw=none, fill=none}, legend cell align=left,
 ]
 \nextgroupplot[title={(a) Irrelevant recipient effect}, ylabel={log-odds}, legend pos=north west, ymin=-1, ymax=2.6]
-\addplot[thick, red!70!black, mark=*, error bars/.cd, y dir=both, y explicit]
+\addplot[thick, irrel, mark=*, error bars/.cd, y dir=both, y explicit]
   table[x=logparams, y=Srec, y error plus expr=\thisrow{Srechi}-\thisrow{Srec}, y error minus expr=\thisrow{Srec}-\thisrow{Sreclo}] {figures/data/study2_metrics.dat};
 \addlegendentry{$\Srec$ (magnitude)}
-\addplot[thick, blue!60!black, mark=square*, error bars/.cd, y dir=both, y explicit]
+\addplot[thick, ylnavy, mark=square*, error bars/.cd, y dir=both, y explicit]
   table[x=logparams, y=Fsigned, y error plus expr=\thisrow{Fsignedhi}-\thisrow{Fsigned}, y error minus expr=\thisrow{Fsigned}-\thisrow{Fsignedlo}] {figures/data/study2_metrics.dat};
 \addlegendentry{$\Fsig$ (direction)}
 \addplot[gray, dashed, domain=8.6:10.6] {0};
 \nextgroupplot[title={(b) Relevant cue and evidence}, legend pos=north west, ymin=-0.5, ymax=5]
-\addplot[thick, black, mark=*, error bars/.cd, y dir=both, y explicit]
+\addplot[thick, ylnavy, mark=*, error bars/.cd, y dir=both, y explicit]
   table[x=logparams, y=R, y error plus expr=\thisrow{Rhi}-\thisrow{R}, y error minus expr=\thisrow{R}-\thisrow{Rlo}] {figures/data/study2_metrics.dat};
 \addlegendentry{$R$ (7/8 vs 4/8)}
-\addplot[thick, green!50!black, mark=triangle*] table[x=logparams, y=E] {figures/data/study2_metrics.dat};
+\addplot[thick, relev, mark=triangle*] table[x=logparams, y=E] {figures/data/study2_metrics.dat};
 \addlegendentry{$E$ (per score point)}
-\addplot[black, dashed, domain=8.6:10.6] {1.386};
+\addplot[ylnavy, dashed, domain=8.6:10.6] {1.386};
 \addlegendentry{normative $R=\ln 4$}
 \end{groupplot}
 \end{tikzpicture}
@@ -126,7 +126,7 @@ Table~\ref{tab:explo} collects the exploratory measures. Four patterns stand out
 \begin{table}[t]
 \centering
 \small
-\caption{Larger models follow unreliable advisers, default confidently on ties, and react most to option order. Exploratory measures, indeterminate block (check arm: 48 histories). Log-odds. \readguide{} each row names its normative value; \swatch{irrel!20} red marks a departure from it (wrong sign, $|m|>1$, a 4/8 pull above 1, over twice the normative 8/8 pull, a ratio outside $(0,1)$). The \swatch{bandblue!30} blue row is the formatting reference that the social effects should be compared with; bold is its maximum.}
+\caption{Larger models follow unreliable advisers, default confidently on ties, and react most to option order. Exploratory measures, indeterminate block (check arm: 48 histories). Log-odds. \readguide{} each row names its normative value; \swatch{irrel!20} terracotta marks a departure from it (wrong sign, $|m|>1$, a 4/8 pull above 1, over twice the normative 8/8 pull, a ratio outside $(0,1)$). The \swatch{bandgold!30} gold row is the formatting reference that the social effects should be compared with; bold is its maximum.}
 \label{tab:explo}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lrrrrrr}

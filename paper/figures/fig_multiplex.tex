@@ -8,7 +8,7 @@
   ll/.style={font=\sffamily\scriptsize\bfseries, text=inkgray, anchor=west}]
   \newcommand{\Pt}[3]{({#1+0.55*#2},{#3+0.38*#2})}
   % --- Layer planes (bottom: record; middle: recipient; top: advice) ---
-  \foreach \h/\c/\name in {0/bandgreen/record, 1.75/bandred/recipient \& relay, 3.5/bandblue/advice}{
+  \foreach \h/\c/\name in {0/bandolive/record, 1.75/bandterra/recipient \& relay, 3.5/bandgold/advice}{
     \fill[\c!55, draw=\c!90!black, rounded corners=2pt] \Pt{-0.4}{-0.6}{\h} -- \Pt{4.9}{-0.6}{\h} -- \Pt{4.9}{2.0}{\h} -- \Pt{-0.4}{2.0}{\h} -- cycle;
     \node[ll] at \Pt{5.0}{-0.45}{\h} {\name};
   }

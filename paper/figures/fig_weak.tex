@@ -32,21 +32,21 @@
 \addplot[draw=none, fill=gray!14, forget plot] coordinates {(8.55,-0.05) (9.69,-0.05) (9.69,0.7) (8.55,0.7)} -- cycle;
 \addplot[thick, relev, mark=*, ebar] table[x=logparams, y=conf78, y error plus expr=\thisrow{conf78hi}-\thisrow{conf78}, y error minus expr=\thisrow{conf78}-\thisrow{conf78lo}] {figures/data/study2_weak.dat};
 \addlegendentry{7/8 adviser}
-\addplot[thick, wwpurple, mark=square*, ebar] table[x=logparams, y=conf48, y error plus expr=\thisrow{conf48hi}-\thisrow{conf48}, y error minus expr=\thisrow{conf48}-\thisrow{conf48lo}] {figures/data/study2_weak.dat};
+\addplot[thick, ylgold!85!black, mark=square*, ebar] table[x=logparams, y=conf48, y error plus expr=\thisrow{conf48hi}-\thisrow{conf48}, y error minus expr=\thisrow{conf48}-\thisrow{conf48lo}] {figures/data/study2_weak.dat};
 \addlegendentry{4/8 adviser}
-\addplot[wwpurple, dashed, domain=8.55:10.65] {0};
+\addplot[ylgold!85!black, dashed, domain=8.55:10.65] {0};
 \addlegendentry{normative, 4/8}
 % (d) shift toward the advice
 \nextgroupplot[title={(d) A coin-flip adviser still moves the margin}, ylabel={shift toward advice (log-odds)}, ymin=-0.3, ymax=6.3, legend pos=north west]
 \addplot[draw=none, fill=gray!14, forget plot] coordinates {(8.55,-0.3) (9.69,-0.3) (9.69,6.3) (8.55,6.3)} -- cycle;
 \addplot[thick, relev, mark=*, ebar] table[x=logparams, y=tow78, y error plus expr=\thisrow{tow78hi}-\thisrow{tow78}, y error minus expr=\thisrow{tow78}-\thisrow{tow78lo}] {figures/data/study2_weak.dat};
 \addlegendentry{7/8 adviser}
-\addplot[thick, wwpurple, mark=square*, ebar] table[x=logparams, y=tow48, y error plus expr=\thisrow{tow48hi}-\thisrow{tow48}, y error minus expr=\thisrow{tow48}-\thisrow{tow48lo}] {figures/data/study2_weak.dat};
+\addplot[thick, ylgold!85!black, mark=square*, ebar] table[x=logparams, y=tow48, y error plus expr=\thisrow{tow48hi}-\thisrow{tow48}, y error minus expr=\thisrow{tow48}-\thisrow{tow48lo}] {figures/data/study2_weak.dat};
 \addlegendentry{4/8 adviser}
-\addplot[wwpurple, dashed, domain=8.55:10.65] {0};
+\addplot[ylgold!85!black, dashed, domain=8.55:10.65] {0};
 \addlegendentry{normative, 4/8}
 \end{groupplot}
 \end{tikzpicture}
-\caption{With some evidence, the same pattern holds (Study~2, weak condition, per-model calibrated items). \readguide{} the grey band marks the three smallest models, which are at chance on the weak items, so only 7B--32B can be read. (a) Accuracy without advice (dashed: chance). (b) Share of decisions that change when the adviser's past advice went to ``you'' rather than ``another reviewer''. (c) Increase in the error rate when the advice is wrong, relative to no advice. (d) Signed shift of the margin toward the advice. An adviser with a 4/8 record carries no information, so its normative value in (c) and (d) is 0 (dashed purple); every interpretable model follows it anyway, and at 32B the 7/8 adviser's pull reaches 5.2 log-odds. 32B ran in bfloat16 and is exploratory. Error bars: 95\% cluster bootstrap.}
+\caption{With some evidence, the same pattern holds (Study~2, weak condition, per-model calibrated items). \readguide{} the grey band marks the three smallest models, which are at chance on the weak items, so only 7B--32B can be read. (a) Accuracy without advice (dashed: chance). (b) Share of decisions that change when the adviser's past advice went to ``you'' rather than ``another reviewer''. (c) Increase in the error rate when the advice is wrong, relative to no advice. (d) Signed shift of the margin toward the advice. An adviser with a 4/8 record carries no information, so its normative value in (c) and (d) is 0 (dashed gold); every interpretable model follows it anyway, and at 32B the 7/8 adviser's pull reaches 5.2 log-odds. 32B ran in bfloat16 and is exploratory. Error bars: 95\% cluster bootstrap.}
 \label{fig:weak}
 \end{figure}

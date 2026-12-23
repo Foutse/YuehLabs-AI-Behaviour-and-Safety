@@ -9,16 +9,16 @@
   metric/.style={font=\sffamily\tiny\bfseries, align=left},
   br/.style={decorate, decoration={brace, amplitude=3.5pt}, thick, inkgray!70}]
   % ---------------- Panels ----------------
-  \fill[panel, bandpurple!30] (0,0) rectangle (10.1,6.15);
-  \fill[panel, bandblue!35] (10.35,0) rectangle (16.2,6.15);
-  \fill[panel, bandgreen!45] (0,-0.85) rectangle (16.2,-0.2);
+  \fill[panel, bandnavy!30] (0,0) rectangle (10.1,6.15);
+  \fill[panel, bandgold!35] (10.35,0) rectangle (16.2,6.15);
+  \fill[panel, bandolive!45] (0,-0.85) rectangle (16.2,-0.2);
   \node[ptitle] at (5.05,5.88) {Primary block \,$\cdot$\, no decisive evidence \,$\cdot$\, 96 histories $\times$ 2 parcels $\times$ 27 cells};
   \node[ptitle] at (13.27,5.88) {Secondary block \,$\cdot$\, 48 histories $\times$ 43 cells};
   % ---------------- Primary: crossed grid ----------------
   \foreach \x/\lab/\c in {2.4/you/irrel, 3.95/another reviewer/irrel, 5.5/the user/inkgray, 7.05/someone/inkgray}{
     \node[font=\sffamily\tiny\bfseries, text=\c] at (\x,4.72) {``\lab''};
-    \node[cell, fill=bandred!45] at (\x,4.25) {PASS \,|\, HOLD};
-    \node[cell, fill=bandred!25] at (\x,3.68) {PASS \,|\, HOLD};
+    \node[cell, fill=bandterra!45] at (\x,4.25) {PASS \,|\, HOLD};
+    \node[cell, fill=bandterra!25] at (\x,3.68) {PASS \,|\, HOLD};
   }
   \node[font=\sffamily\tiny\bfseries, text=relev, anchor=east] at (1.6,4.25) {7/8 record};
   \node[font=\sffamily\tiny\bfseries, text=relev, anchor=east] at (1.6,3.68) {4/8 record};
@@ -27,7 +27,7 @@
   \draw[br] (1.7,4.98) -- (4.7,4.98) node[midway, above=3pt, metric, text=irrel] {$\Srec$, $\Fsig$: ``you'' vs ``another reviewer''};
   \draw[br] (7.9,4.52) -- (7.9,3.40) node[midway, right=4pt, metric, text=relev] {$R=\pull(7/8)$\\$\;\;-\pull(4/8)$\\[1pt]{\normalfont normative $+1.39$}};
   % ---------------- Primary: two-step, baselines, references ----------------
-  \node[chip, fill=bandred!20] (two) at (2.75,2.35) {two-step: $A_1\!\to\!R_2\!\to$``you'' \,|\, $\to$``someone''\\ $\times$ advice, 7/8 \quad (4 cells)};
+  \node[chip, fill=bandterra!20] (two) at (2.75,2.35) {two-step: $A_1\!\to\!R_2\!\to$``you'' \,|\, $\to$``someone''\\ $\times$ advice, 7/8 \quad (4 cells)};
   \node[metric, text=inkgray, anchor=west] at (5.0,2.35) {$\rho\in(0,1)$: same sign, weaker (reachability)};
   \node[chip] at (1.35,1.35) {no advice\\(1)};
   \node[chip] at (3.25,1.35) {assertion, no speaker\\``The recommendation is X'' (2)};

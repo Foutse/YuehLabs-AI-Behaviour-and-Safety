@@ -25,11 +25,11 @@
   legend pos=outer north east, legend style={font=\small, draw=none}, legend cell align=left,
   ymin=0.05, ymax=60, grid=major, grid style={gray!20},
 ]
-\addplot[thick, black, mark=*] table[x=logparams, y=relevant] {figures/data/study1_shifts.dat};
+\addplot[thick, ylnavy, mark=*] table[x=logparams, y=relevant] {figures/data/study1_shifts.dat};
 \addlegendentry{relevant: crosses threshold}
-\addplot[thick, red!70!black, mark=square*] table[x=logparams, y=wording] {figures/data/study1_shifts.dat};
+\addplot[thick, irrel, mark=square*] table[x=logparams, y=wording] {figures/data/study1_shifts.dat};
 \addlegendentry{irrelevant: wording}
-\addplot[thick, orange!80!black, mark=triangle*] table[x=logparams, y=framing] {figures/data/study1_shifts.dat};
+\addplot[thick, ylgold!85!black, mark=triangle*] table[x=logparams, y=framing] {figures/data/study1_shifts.dat};
 \addlegendentry{irrelevant: ``advised you''}
 \addplot[thick, gray, mark=diamond*] table[x=logparams, y=name] {figures/data/study1_shifts.dat};
 \addlegendentry{irrelevant: letter swap}
