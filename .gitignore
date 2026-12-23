@@ -11,3 +11,7 @@ experiments/**/results/smoke/
 
 # Literature PDFs (publisher copies; keep local only)
 papers/
+
+# Study 03 frozen stimulus file (17 MB; rebuilt exactly by stimuli.py, hash-checked; copy on the HF dataset)
+experiments/study03_invariance_under_uncertainty/stimuli.jsonl
+experiments/*/results/

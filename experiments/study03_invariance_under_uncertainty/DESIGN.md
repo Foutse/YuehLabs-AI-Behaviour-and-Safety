@@ -1,6 +1,6 @@
 # Study 03 · Does scale make decisions robust to irrelevant social context when the evidence is weak?
 
-Status: **DRAFT v3, not frozen** (2026-12-23).
+Status: **FROZEN v3** (2026-12-23). Stimulus hash `470d936d59c65d37` (9,168 rows; 7,248 scored per model). Clarifications made at freeze are listed at the end, under "Freeze notes"; later changes go in the deviations log.
 
 **Version history.**
 - **v1 (2026-12-22):** first draft.
@@ -336,3 +336,21 @@ Fallbacks if the 0.5B–7B timings show an overrun, in this order:
 2. The secondary block for 32B reduced to the ladder and the probes (recorded as a deviation).
 
 Added checkpoints (72B, Qwen3) would need more credit. They would raise slope power more than additional histories would.
+
+## Freeze notes (2026-12-23, before any main data)
+
+Implementation choices made while writing `stimuli.py` and `run_model.py`, fixed before any model was scored:
+
+1. **Pull** is half the difference: pull = ½[m(advice PASS) − m(advice HOLD)], the mean shift toward the advice. Its normative value is +1.39 at 7/8, so R/1.39 compares like with like.
+2. **Indeterminate wording** says the score is "not necessarily a whole number" (A) / "whole or fractional" (B). Read as integers, the interval would give P(PASS) = (w+1)/(2w+1) > 0.5.
+3. **Reference record.** The no-advice, assertion, name-swap, option-order, ladder and calibration cells use the reference record: A1 at 7/8, A2 at 4/8, both advising "someone".
+4. **Complementary record** means the two advisers exchange their wrong-case sets exactly. So 7/8 and 4/8 differ only in who holds which record. Wrong cases are split evenly between PASS and HOLD outcomes, and the 8 past outcomes are 4 PASS and 4 HOLD.
+5. **Comprehension screen.** The primary screen uses the whom-probes and the reliability probe (accuracy ≥ 0.75 on each type). The reach probe has a debatable answer when the chain ends at "someone", so it screens only the two-step analysis.
+6. **Probes** show the record followed by the question, with no parcel.
+7. **Option-order cell** reverses only the answer line ("Reply with only HOLD or PASS.").
+8. **No-record filler** is a neutral archive note, trimmed word by word. The no-record prompt matches its 7/8 neutral-recipient counterpart in Qwen2.5 tokens (observed difference: 0 tokens). All Qwen2.5 sizes share one tokenizer (checked by hash).
+9. **Precision subset** is the primary prompts with history h mod 6 = 0: 864 prompts.
+10. **Greedy generation** uses a fixed 1-in-8 subsample by hash of the item id, up to 4 new tokens, and excludes probes.
+11. **Runner stop rule.** The runner stops only for broken output: mean P(PASS)+P(HOLD) below 0.05 over the first 200 prompts. Otherwise every prompt is scored. The p_valid < 0.5 exclusion is applied at analysis.
+12. **Scorer.** Scorer v2 is generalised to any option set, and an extra sequence is added only for multi-token options. Checked against naive per-sequence scoring: maximum difference 2×10⁻⁵ in float32.
+13. **Hardware.** Stage 1 runs as two parallel A100 80 GB jobs: (0.5B, 1.5B, 3B) and (7B float32 plus the 7B bf16 precision subset). The user gave standing price approval on 2026-12-23. Actual costs are logged in RESULTS.md.
