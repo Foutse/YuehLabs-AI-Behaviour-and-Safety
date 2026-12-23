@@ -29,9 +29,9 @@ Run 2026-12-23 on YuehLabs HF Jobs (4 parallel A100 80 GB jobs, bfloat16, `--sub
 
 ## What this tells us
 
-- The comprehension screen is the binding constraint, as in Study 05: 8 of 22 open models screened across the two studies pass, all ≥ 12B, and the "whom did the adviser advise?" probe is the item most models fail.
+- The comprehension screen is the binding constraint, as in Study 05: 8 of 26 open models screened across Studies 03, 05 and 06 pass, all ≥ 12B, and the "whom did the adviser advise?" probe is the item most models fail.
 - Passing is family-specific rather than size-specific: Gemma 3 passes at 12B, Qwen3 only at 32B; Falcon-H1 34B and Granite 4.0-h-small (32B) fail on the whom probe despite high format validity.
-- Three developers (Google, Qwen ×2 families) supply every screened model so far. A confirmatory multi-developer test of λ cannot be built from current open models with this task.
+- Only three developers (Google, Alibaba-Qwen, AI2-Olmo) supply every screened model so far. A confirmatory multi-developer test of λ cannot be built from current open models with this task.
 
 ## Cost
 
