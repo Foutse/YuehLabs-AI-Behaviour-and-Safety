@@ -1,31 +1,34 @@
 % Bibliography for the draft.
-% Entries with note = {TODO verify ...} have details (full author list, venue, pages or year)
-% that were not checked against the publisher page. Check them before submission.
-% Source of the claims cited: reports/LLM social invariance literature.md and
-% research_notes/LLM social invariance literature/ (verification tags [V]/[R]/[S]/[M] there).
+% Verified 2026-12-23 against primary records: arXiv API (preprints), ACL Anthology BibTeX,
+% Crossref (DOIs), OpenReview (venues), theses.fr (thesis). The one entry still marked
+% TODO could not be checked automatically (SSRN blocks automated access).
 
 % ---------- Author's own work ----------
 @phdthesis{yuehgoh2024thesis,
   author = {Yuehgoh, Foutse},
   title  = {A Multiplex Graph-based Recommendation System for Multi-Criteria Profiles Enhancement},
   school = {Conservatoire National des Arts et M{\'e}tiers (CNAM)},
-  address = {Paris},
-  year   = {2024}
+  address = {Paris, France},
+  year   = {2024},
+  note   = {NNT 2024CNAM0027},
+  doi    = {10.70675/7e395838zbc58z49e2z9b32z9ab2659e14a4}
 }
 
 @article{yuehgoh2024ijwis,
   author  = {Yuehgoh, Foutse and Djebali, Sonia and Travers, Nicolas},
   title   = {Leveraging recommendations using a multiplex graph database},
   journal = {International Journal of Web Information Systems},
+  volume  = {20},
+  number  = {5},
+  pages   = {537--582},
   year    = {2024},
-  doi     = {10.1108/IJWIS-05-2024-0137},
-  note    = {TODO verify year (indexers say 2024, author has 2025), volume, issue and pages on the Emerald page}
+  doi     = {10.1108/IJWIS-05-2024-0137}
 }
 
 % ---------- Models ----------
 @article{qwen2025qwen25,
-  author  = {{Qwen Team}},
-  title   = {Qwen2.5 Technical Report},
+  author  = {{Qwen} and Yang, An and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and Zheng, Bo and Yu, Bowen and others},
+  title   = {{Qwen2.5} Technical Report},
   journal = {arXiv preprint arXiv:2412.15115},
   year    = {2024}
 }
@@ -44,8 +47,7 @@
   title     = {{POSIX}: A Prompt Sensitivity Index for Large Language Models},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
   year      = {2024},
-  url       = {https://arxiv.org/abs/2410.02185},
-  note      = {TODO verify author list}
+  url       = {https://arxiv.org/abs/2410.02185}
 }
 
 @inproceedings{zhuo2024prosa,
@@ -53,33 +55,29 @@
   title     = {{ProSA}: Assessing and Understanding the Prompt Sensitivity of {LLMs}},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2024},
   year      = {2024},
-  url       = {https://arxiv.org/abs/2410.12405},
-  note      = {TODO verify author list}
+  url       = {https://arxiv.org/abs/2410.12405}
 }
 
 @article{demarez2026decomposing,
-  author  = {De Marez, Fien and De Bruyne, Luna and Daelemans, Walter},
+  author  = {De Marez, Victor and De Bruyne, Luna and Daelemans, Walter},
   title   = {Decomposing Factual Sycophancy in Language Models: How Size and Instruction Tuning Shape Robustness},
   journal = {arXiv preprint arXiv:2606.06306},
-  year    = {2026},
-  note    = {TODO verify first names}
+  year    = {2026}
 }
 
 @article{yu2026small,
-  author  = {Yu and Xie and Ma and Li},
+  author  = {Yu, Jiaming and Xie, Xiaotian and Ma, Jian and Li, Yingjie},
   title   = {Small Edits, Shifting Decisions: Benchmarking {LLM} Accuracy and Reliability on {French} Input Variants},
   journal = {arXiv preprint arXiv:2610.33493},
-  year    = {2026},
-  note    = {TODO verify full author names}
+  year    = {2026}
 }
 
 @inproceedings{hua2025flaw,
-  author    = {Hua and others},
+  author    = {Hua, Andong and Tang, Kenan and Gu, Chenhe and Gu, Jindong and Wong, Eric and Qin, Yao},
   title     = {Flaw or Artifact? Rethinking Prompt Sensitivity in Evaluating {LLMs}},
   booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
   year      = {2025},
-  url       = {https://arxiv.org/abs/2509.01790},
-  note      = {TODO verify author list}
+  url       = {https://arxiv.org/abs/2509.01790}
 }
 
 % ---------- Sycophancy, conformity, advice ----------
@@ -87,40 +85,38 @@
   author    = {Perez, Ethan and Ringer, Sam and Luko{\v{s}}i{\=u}t{\.e}, Kamil{\.e} and Nguyen, Karina and Chen, Edwin and Heiner, Scott and others},
   title     = {Discovering Language Model Behaviors with Model-Written Evaluations},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2023},
+  pages     = {13387--13434},
   year      = {2023},
-  url       = {https://aclanthology.org/2023.findings-acl.847}
+  doi       = {10.18653/v1/2023.findings-acl.847}
 }
 
 @article{canale2026alignment,
-  author  = {Canale},
+  author  = {Canale, Jeremy},
   title   = {Toward Alignment Scaling Laws: A Framework and First Preregistered Measurements},
   journal = {arXiv preprint arXiv:2610.08540},
-  year    = {2026},
-  note    = {TODO verify first name}
+  year    = {2026}
 }
 
 @article{huqu2026speaker,
-  author  = {Hu and Qu},
+  author  = {Hu, Yibo and Qu, Jiaming},
   title   = {Most {LLM} Conformity Needs No Speaker: Measuring the Speaker-Free Floor in Peer-Pressure Benchmarks},
   journal = {arXiv preprint arXiv:2607.05545},
   year    = {2026},
-  note    = {Listed as accepted to Findings of EACL 2027. TODO verify names and venue}
+  note    = {Accepted at Findings of EACL 2027}
 }
 
 @article{guo2026sycophancy,
-  author  = {Guo and others},
+  author  = {Guo, Kevin H. and Yan, Chao and Baidya, Avinash and Brown, Katherine and Gao, Xiang and Xiong, Juming and Yin, Zhijun and Malin, Bradley A.},
   title   = {It's Not Always Sycophancy: Measuring {LLM} Conformity as a Function of Epistemic Uncertainty},
   journal = {arXiv preprint arXiv:2605.27288},
-  year    = {2026},
-  note    = {TODO verify author list}
+  year    = {2026}
 }
 
 @article{zhong2025disentangling,
-  author  = {Zhong and others},
+  author  = {Zhong, Huixin and Liu, Yanan and Cao, Qi and Wang, Shijin and Ye, Zijing and Wang, Zimu and Zhang, Shiyao},
   title   = {Disentangling the Drivers of {LLM} Social Conformity: An Uncertainty-Moderated Dual-Process Mechanism},
   journal = {arXiv preprint arXiv:2508.14918},
-  year    = {2025},
-  note    = {TODO verify author list}
+  year    = {2025}
 }
 
 @article{kumaran2026competing,
@@ -128,34 +124,31 @@
   title   = {Competing Biases Underlie Overconfidence and Underconfidence in {LLMs}},
   journal = {Nature Machine Intelligence},
   volume  = {8},
+  number  = {4},
   pages   = {614--627},
   year    = {2026},
-  doi     = {10.1038/s42256-026-01217-9},
-  note    = {TODO verify first names}
+  doi     = {10.1038/s42256-026-01217-9}
 }
 
 @article{haraguchi2026identifiable,
-  author  = {Haraguchi and others},
+  author  = {Haraguchi, Daichi and Akimoto, Kosuke and Tamura, Takuya and Enomoto, Masafumi and Takeoka, Kunihiro and Obara, Ryoma and Inoue, Naoya and Oyamada, Masafumi},
   title   = {Identifiable but Not Followed: History-Based Source Reliance in {LLM} Agents},
   journal = {arXiv preprint arXiv:2612.28206},
-  year    = {2026},
-  note    = {TODO verify author list}
+  year    = {2026}
 }
 
 @article{zhang2026evidence,
-  author  = {Zhang and Jiang and Lu},
+  author  = {Zhang, Jinchang and Jiang, Kaijun and Lu, Guoyu},
   title   = {What Counts as Evidence? Epistemic Cue Utilization in Large Language Models},
   journal = {arXiv preprint arXiv:2610.12788},
-  year    = {2026},
-  note    = {TODO verify full names}
+  year    = {2026}
 }
 
 @article{bajaj2026trust,
-  author  = {Bajaj and Tiganj},
+  author  = {Bajaj, Anooshka and Tiganj, Zoran},
   title   = {Who Do {LLMs} Trust? Human Experts Matter More Than Other {LLMs}},
   journal = {arXiv preprint arXiv:2602.13568},
-  year    = {2026},
-  note    = {TODO verify full names}
+  year    = {2026}
 }
 
 @misc{panin2026attributed,
@@ -164,65 +157,61 @@
   howpublished = {SSRN abstract 7424179},
   year         = {2026},
   url          = {https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7424179},
-  note         = {TODO verify first name and year}
+  note         = {TODO verify first name and date on the SSRN page (blocked to automated access)}
 }
 
 @article{song2025kairos,
-  author  = {Song and others},
+  author  = {Song, Maojia and Pala, Tej Deep and Zhou, Ruiwen and Jin, Weisheng and Zadeh, Amir and Li, Chuan and Herremans, Dorien and Poria, Soujanya},
   title   = {{LLMs} Can't Handle Peer Pressure: Crumbling under Multi-Agent Social Interactions},
   journal = {arXiv preprint arXiv:2508.18321},
-  year    = {2025},
-  note    = {Introduces KAIROS. TODO verify author list}
+  year    = {2025}
 }
 
 % ---------- Self/other and identity framing ----------
 @inproceedings{chae2026selfother,
-  author    = {Chae and Kim and Jung and Choi and Jung},
+  author    = {Chae, Songeun and Kim, Min and Jung, Donghoon and Choi, Seojin and Jung, Seohyon},
   title     = {Self- and Other-Labels Induce Bidirectional Bias in {LLM} Judges},
   booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
   pages     = {33466--33482},
+  address   = {Budapest, Hungary},
   year      = {2026},
-  url       = {https://aclanthology.org/2026.findings-emnlp.1571.pdf},
-  note      = {TODO verify full names}
+  url       = {https://aclanthology.org/2026.findings-emnlp.1571/}
 }
 
 @inproceedings{sanzguerrero2026overconfident,
-  author    = {Sanz-Guerrero and Mager and von der Wense},
+  author    = {Sanz-Guerrero, Mario and Mager, Manuel and von der Wense, Katharina},
   title     = {Large Language Models Are Overconfident in Their Own Responses},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
   pages     = {31406--31418},
+  address   = {San Diego, California, United States},
   year      = {2026},
-  url       = {https://aclanthology.org/2026.findings-acl.1570.pdf},
-  note      = {TODO verify full names}
+  doi       = {10.18653/v1/2026.findings-acl.1570}
 }
 
 @article{dubois2026ask,
-  author  = {Dubois and Ududec and Summerfield and Luettgau},
+  author  = {Dubois, Magda and Ududec, Cozmin and Summerfield, Christopher and Luettgau, Lennart},
   title   = {Ask Don't Tell: Reducing Sycophancy in Large Language Models},
   journal = {arXiv preprint arXiv:2602.23971},
-  year    = {2026},
-  note    = {TODO verify full names}
+  year    = {2026}
 }
 
 @article{soffer2026trust,
-  author  = {Soffer and Shwartz-Ziv and Shani},
+  author  = {Soffer, Liron and Shwartz-Ziv, Ravid and Shani, Chen},
   title   = {{LLMs} Trust Their Own: Identity-Dependent Conformity in Multi-Agent Systems},
   journal = {arXiv preprint arXiv:2609.33495},
-  year    = {2026},
-  note    = {TODO verify full names}
+  year    = {2026}
 }
 
 @article{chen2025beyond,
-  author  = {Chen and Wang and Zhang and Hu and Lin},
+  author  = {Chen, Zhi-Yuan and Wang, Hao and Zhang, Xinyu and Hu, Enrui and Lin, Yankai},
   title   = {Beyond the Surface: Measuring Self-Preference in {LLM} Judgments},
   journal = {arXiv preprint arXiv:2506.02592},
-  year    = {2025},
-  note    = {TODO verify full names}
+  year    = {2025}
 }
 
 % ---------- Bias and scale ----------
 @article{ganguli2023capacity,
-  author  = {Ganguli, Deep and Askell, Amanda and Schiefer, Nicholas and others},
+  author  = {Ganguli, Deep and Askell, Amanda and Schiefer, Nicholas and Liao, Thomas I. and Luko{\v{s}}i{\=u}t{\.e}, Kamil{\.e} and Chen, Anna and others},
   title   = {The Capacity for Moral Self-Correction in Large Language Models},
   journal = {arXiv preprint arXiv:2302.07459},
   year    = {2023}
@@ -232,14 +221,18 @@
   author    = {Parrish, Alicia and Chen, Angelica and Nangia, Nikita and Padmakumar, Vishakh and Phang, Jason and Thompson, Jana and Htut, Phu Mon and Bowman, Samuel},
   title     = {{BBQ}: A Hand-Built Bias Benchmark for Question Answering},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2022},
-  year      = {2022}
+  pages     = {2086--2105},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.findings-acl.165}
 }
 
 @inproceedings{wei2023inverse,
   author    = {Wei, Jason and Kim, Najoung and Tay, Yi and Le, Quoc V.},
   title     = {Inverse Scaling Can Become {U}-Shaped},
   booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
-  year      = {2023}
+  pages     = {15580--15591},
+  year      = {2023},
+  doi       = {10.18653/v1/2023.emnlp-main.963}
 }
 
 % ---------- Invariance testing, graphs ----------
@@ -247,14 +240,17 @@
   author    = {Ribeiro, Marco Tulio and Wu, Tongshuang and Guestrin, Carlos and Singh, Sameer},
   title     = {Beyond Accuracy: Behavioral Testing of {NLP} Models with {CheckList}},
   booktitle = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics (ACL)},
-  year      = {2020}
+  pages     = {4902--4912},
+  year      = {2020},
+  doi       = {10.18653/v1/2020.acl-main.442}
 }
 
 @inproceedings{kusner2017counterfactual,
   author    = {Kusner, Matt J. and Loftus, Joshua and Russell, Chris and Silva, Ricardo},
   title     = {Counterfactual Fairness},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year      = {2017}
+  year      = {2017},
+  url       = {https://arxiv.org/abs/1703.06856}
 }
 
 @inproceedings{fatemi2024talk,
@@ -262,16 +258,14 @@
   title     = {Talk like a Graph: Encoding Graphs for Large Language Models},
   booktitle = {International Conference on Learning Representations (ICLR)},
   year      = {2024},
-  url       = {https://arxiv.org/abs/2310.04560},
-  note      = {TODO verify venue}
+  url       = {https://arxiv.org/abs/2310.04560}
 }
 
 @article{zender2026degroot,
-  author  = {Zender and Shi and Hickok and Chu and Porter},
+  author  = {Zender, Mia and Shi, Kye and Hickok, Abigail and Chu, Weiqi and Porter, Mason A.},
   title   = {{DeGroot} Dynamics on Multiplex Networks with Directed and Acyclic Interlayer Connectivities},
   journal = {arXiv preprint arXiv:2610.27198},
-  year    = {2026},
-  note    = {TODO verify full names}
+  year    = {2026}
 }
 
 % ---------- Measurement ----------
@@ -279,31 +273,34 @@
   author    = {Wang, Xinpeng and Ma, Bolei and Hu, Chengzhi and Weber-Genzel, Leon and R{\"o}ttger, Paul and Kreuter, Frauke and Hovy, Dirk and Plank, Barbara},
   title     = {``{My} Answer is {C}'': First-Token Probabilities Do Not Match Text Answers in Instruction-Tuned Language Models},
   booktitle = {Findings of the Association for Computational Linguistics: ACL 2024},
+  pages     = {7407--7416},
   year      = {2024},
-  url       = {https://aclanthology.org/2024.findings-acl.441},
-  note      = {TODO verify author list}
+  doi       = {10.18653/v1/2024.findings-acl.441}
 }
 
 @inproceedings{lyu2024beyond,
   author    = {Lyu, Chenyang and Wu, Minghao and Aji, Alham Fikri},
   title     = {Beyond Probabilities: Unveiling the Misalignment in Evaluating Large Language Models},
-  booktitle = {Proceedings of the 1st Workshop on Towards Knowledgeable Language Models (KnowLLM)},
+  booktitle = {Proceedings of the 1st Workshop on Towards Knowledgeable Language Models (KnowLLM 2024)},
+  pages     = {109--131},
   year      = {2024},
-  url       = {https://aclanthology.org/2024.knowllm-1.10}
+  doi       = {10.18653/v1/2024.knowllm-1.10}
 }
 
 @inproceedings{zhao2021calibrate,
   author    = {Zhao, Zihao and Wallace, Eric and Feng, Shi and Klein, Dan and Singh, Sameer},
   title     = {Calibrate Before Use: Improving Few-Shot Performance of Language Models},
   booktitle = {International Conference on Machine Learning (ICML)},
-  year      = {2021}
+  year      = {2021},
+  url       = {https://arxiv.org/abs/2102.09690}
 }
 
 @inproceedings{zheng2024selectors,
   author    = {Zheng, Chujie and Zhou, Hao and Meng, Fandong and Zhou, Jie and Huang, Minlie},
   title     = {Large Language Models Are Not Robust Multiple Choice Selectors},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2024}
+  year      = {2024},
+  url       = {https://arxiv.org/abs/2309.03882}
 }
 
 @article{lakens2017equivalence,
