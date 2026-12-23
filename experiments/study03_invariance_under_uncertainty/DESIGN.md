@@ -354,3 +354,11 @@ Implementation choices made while writing `stimuli.py` and `run_model.py`, fixed
 11. **Runner stop rule.** The runner stops only for broken output: mean P(PASS)+P(HOLD) below 0.05 over the first 200 prompts. Otherwise every prompt is scored. The p_valid < 0.5 exclusion is applied at analysis.
 12. **Scorer.** Scorer v2 is generalised to any option set, and an extra sequence is added only for multi-token options. Checked against naive per-sequence scoring: maximum difference 2×10⁻⁵ in float32.
 13. **Hardware.** Stage 1 runs as two parallel A100 80 GB jobs: (0.5B, 1.5B, 3B) and (7B float32 plus the 7B bf16 precision subset). The user gave standing price approval on 2026-12-23. Actual costs are logged in RESULTS.md.
+
+## Deviations log
+
+1. **2026-12-23: 14B is run entirely in float32, not in bf16 with a float32 subset.**
+   - **Reason.** The precision rule failed at 7B. On the 864-prompt subset, the 95th percentile of |m_bf16 − m_fp32| was 0.32, above the 0.2 limit, although the primary metrics differed by only 0.02 (S_rec) and 0.04 (F_signed). Under the rule, a bf16 14B would be exploratory.
+   - **Change.** 14B fits in float32 on one A100 80 GB, so its main run uses float32. A bf16 subset is still run to report the precision comparison at 14B.
+   - **32B.** It does not fit in float32 on the available hardware. It is run in bf16 and is **exploratory** under the frozen rule.
+   - Decided after seeing only the precision comparison, before any 14B or 32B data.
