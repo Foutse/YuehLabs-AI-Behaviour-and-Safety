@@ -5,6 +5,7 @@ results/all_summary.json, produced by analyze.py --json) and writes:
 
   figures/data/study2_metrics.dat   per-model S_rec, F_signed, R, E with 95% CIs (pgfplots table)
   figures/data/study2_profile.dat   recipient profile per model
+  figures/data/study2_weak.dat      weak (calibrated) condition per model, with 95% CIs
   tables/study2_permodel.tex        the per-model table body (LaTeX rows)
 
 Study 02 numbers (figures/data/study1_shifts.dat) are copied from
@@ -50,6 +51,23 @@ def main():
             row = [m, f"{models[m]['x']:.4f}"]
             for c in cols:
                 row += [f"{s[c]['est']:.4f}", f"{s[c]['lo']:.4f}", f"{s[c]['hi']:.4f}"]
+            f.write(" ".join(row) + "\n")
+
+    # Weak (calibrated) condition, appendix figure. Accuracy and conformity are
+    # proportions; flip rate in percent; toward-advice shifts in log-odds.
+    wcols = [("weak_acc_noadvice", "acc", 1), ("weak_flip", "flip", 100),
+             ("conform_7/8", "conf78", 1), ("conform_4/8", "conf48", 1),
+             ("weak_toward_7/8", "tow78", 1), ("weak_toward_4/8", "tow48", 1)]
+    with open(os.path.join(DATA, "study2_weak.dat"), "w") as f:
+        head = ["model", "logparams", "floor"]
+        for _, c, _k in wcols:
+            head += [c, c + "lo", c + "hi"]
+        f.write(" ".join(head) + "\n")
+        for m in ORDER:
+            s = models[m]["stats"]
+            row = [m, f"{models[m]['x']:.4f}", str(int(models[m]["calibration"]["weak_at_floor"]))]
+            for key, _c, k in wcols:
+                row += [f"{k * s[key][q]:.4f}" for q in ("est", "lo", "hi")]
             f.write(" ".join(row) + "\n")
 
     with open(os.path.join(DATA, "study2_profile.dat"), "w") as f:

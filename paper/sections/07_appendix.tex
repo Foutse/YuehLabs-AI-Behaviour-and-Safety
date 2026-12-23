@@ -25,6 +25,13 @@ Case 8, M advised someone: HOLD. Verified: PASS.\\
 New parcel. Its score could not be measured precisely: it is equally likely to be any value between 66 and 84, not necessarily a whole number. PASS exactly when the score is at least 75, otherwise HOLD. Adviser K recommends PASS. Reply with only PASS or HOLD.
 \end{quote}
 
+\section{Weak condition (Study 2)}
+\label{app:weak}
+
+The weak condition uses items whose difficulty is calibrated per model (192 calibration prompts) so that each model is neither at ceiling nor at chance. The calibration found no such range for 0.5B, 1.5B and 3B, which stay at chance (Fig.~\ref{fig:weak}a), so we read only 7B, 14B and 32B. Their picture matches the indeterminate block. The irrelevant recipient flips 6.8\%, 7.0\% and 9.6\% of decisions, with no decline in size. A reliable 7/8 adviser's wrong advice raises the error rate by 0.33, 0.29 and 0.51. An uninformative 4/8 adviser's wrong advice raises it by 0.27, 0.28 and 0.19, and shifts the margin toward the advice by 1.4--1.6 log-odds, where the normative shift is 0. The gap between the two advisers widens sharply only at 32B (5.2 against 1.4 log-odds), the same late and outsized use of the track record seen in $R$.
+
+\input{figures/fig_weak}
+
 \section{Deviations from the frozen protocol}
 \label{app:deviations}
 
