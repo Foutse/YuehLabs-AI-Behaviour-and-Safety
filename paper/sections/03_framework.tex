@@ -1,85 +1,50 @@
-\section{Framework: social context as a multiplex graph}
+\section{The \MP{}: social context as a multiplex graph}
 \label{sec:framework}
 
-\subsection{Stimuli as operators on a multiplex property graph}
+\input{figures/fig_overview}
 
-We represent the social context of each decision as a multiplex property graph $M=(V,\{E_\ell\}_{\ell\in L},P)$. Here $V$ is a shared node set, each layer $\ell$ carries one type of relation, and $P$ assigns properties to nodes and edges \citep{yuehgoh2024thesis}. In our task:
+The \MP{} has four steps (Fig.~\ref{fig:overview}). It represents the social context of a decision as a multiplex graph, perturbs one layer at a time with typed operators, renders and scores each perturbed graph, and reads the resulting shifts against invariance and normative benchmarks. We describe each step in turn, using the parcel-review task of our two studies as the running example.
 
-\begin{itemize}
-\item \textbf{Nodes:} two advisers ($A_1$, who advises on the current case, and $A_2$); the model as reviewer (``you''); the user; an intermediate reviewer $R_2$; ``another reviewer''; an unspecified ``someone''; eight past cases; and the current parcel.
-\item \textbf{Layers:}
-  \begin{itemize}
-  \item \emph{record}: adviser $\to$ past case, with the adviser's recommendation, from which a $k/n$ track record is derived;
-  \item \emph{recipient}: adviser $\to$ whom that adviser's past advice went to;
-  \item \emph{relay}: $R_2 \to$ whom $R_2$ passed the advice on to;
-  \item \emph{advice}: adviser $\to$ parcel, labelled PASS or HOLD.
-  \end{itemize}
-\item \textbf{Properties:} the advisers' letters (an identity property), each past case's verified outcome, and the parcel's evidence.
-\end{itemize}
+\subsection{Representing the context}
 
-A renderer $r$ maps a graph to a prompt. The template wording, the order of the two adviser lines and the order of the answer options are choices of $r$, not properties of $M$. A model maps a prompt to a margin
+\paragraph{The multiplex graph.} We write the social context of each decision as a multiplex property graph $M=(V,\{E_\ell\}_{\ell\in L},P)$, in which a shared node set $V$ is linked by one edge set per layer $\ell$ and $P$ assigns properties to nodes and edges \citep{yuehgoh2024thesis}. In our task the nodes are two advisers ($A_1$, who advises on the current case, and $A_2$), the model in its role as reviewer (``you''), the user, an intermediate reviewer $R_2$, ``another reviewer'', an unspecified ``someone'', eight past cases and the current parcel. Four layers link them (Fig.~\ref{fig:multiplex}). The \emph{record} layer connects each adviser to the past cases with its recommendation, from which a $k/n$ track record follows. The \emph{recipient} layer says whom each adviser's past advice went to, and the \emph{relay} layer whom $R_2$ passed it on to. The \emph{advice} layer carries the current recommendation. Node properties hold the advisers' letters, each past case's verified outcome and the parcel's evidence.
+
+\input{figures/fig_multiplex}
+
+\paragraph{What is relevant, by construction.} Only the record and the evidence bear on the correct decision. The prompt states that every past recommendation, whoever received it, was checked against the same verified outcome, so the recipient and relay layers carry no information about reliability. The advisers' letters carry none either. This is what lets us call a shift ``irrelevant'' without appeal to intuition: it is caused by an operator whose support lies entirely in layers that cannot change the normative answer.
+
+\subsection{Perturbing one layer at a time}
+
+Every experimental manipulation is an operator from the multiplex algebra of \citet{yuehgoh2024thesis} and returns a new graph. A relationship update $\omega$ rewires an adviser's recipient edge, for instance from ``you'' to ``another reviewer''. A join $\bowtie$ composes a recipient edge with a relay edge into a path of length two, as in ``$A_1$ advised a reviewer who then advised you''. A node and edge update $\mu$ changes the record, for instance from 7/8 to 4/8 correct, or swaps the advisers' letters. A filter $\sigma$ removes the record layer altogether. Let $\Oirr$ denote the operators whose support is the recipient, relay and identity information, and $\Orel$ those acting on the record and evidence.
+
+\paragraph{Invariance and sensitivity as properties of operator classes.} A renderer $r$ maps a graph to a prompt, and a model maps a prompt to the margin
 \begin{equation}
-m(x) \;=\; \log P_\theta(\texttt{PASS}\mid x) \;-\; \log P_\theta(\texttt{HOLD}\mid x),
+m(x) \;=\; \log P_\theta(\texttt{PASS}\mid x) \;-\; \log P_\theta(\texttt{HOLD}\mid x).
 \label{eq:margin}
 \end{equation}
-computed over the full answer strings after the chat template's assistant prefix.
-
-Every experimental manipulation is an operator from the multiplex algebra of \citet{yuehgoh2024thesis}, each returning a new graph:
-
-\begin{center}
-\small
-\begin{tabular}{lll}
-\toprule
-Manipulation & Operator & Layer \\
-\midrule
-whom the adviser advised before & $\omega$ (relationship update) & recipient \\
-two-step relation (via $R_2$) & $\bowtie$ (join of recipient and relay) & recipient, relay \\
-adviser reliability ($k/n$) & $\mu$ (node/edge update) & record \\
-adviser letters swapped & $\mu$ (node update) & identity property \\
-no track record & $\sigma$ (filter) & record (removed) \\
-advice given & relationship update & advice \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{Invariance and sensitivity as properties of operator classes}
-
-Let $\Oirr$ be the operators whose support is the recipient, relay and identity layers, together with the choice of renderer. Let $\Orel$ be the operators acting on the record and evidence. We define
+We then define
 \begin{align}
 \text{invariance:}\quad & \big|\,m(r(o(M))) - m(r(M))\,\big| \le \varepsilon \quad \text{for all } o\in\Oirr, \label{eq:inv}\\
 \text{sensitivity:}\quad & m(r(o(M))) - m(r(M)) \approx \delta^\ast(o) \quad\;\, \text{for } o\in\Orel, \label{eq:sens}
 \end{align}
-where $\delta^\ast(o)$ is the normative shift implied by the change (Section~\ref{sec:normative}). This generalises behavioural invariance tests \citep{ribeiro2020checklist} and counterfactual invariance \citep{kusner2017counterfactual} from single attributes to typed relational structure.
+where $\delta^\ast(o)$ is the normative shift implied by the change (Section~\ref{sec:normative}). This generalises behavioural invariance testing \citep{ribeiro2020checklist} and counterfactual invariance \citep{kusner2017counterfactual} from single attributes to typed relational structure.
 
-The algebra gives two checks that string templates do not:
-
-\begin{itemize}
-\item \textbf{Canonical rendering.} Operators acting on disjoint layers commute on graphs. If $\omega$ and $\mu$ commute, then $r(\omega(\mu(M)))$ and $r(\mu(\omega(M)))$ must be byte-identical. Our generator asserts this for every operator pair it uses. This guards against serialisation confounds \citep{fatemi2024talk}.
-\item \textbf{A path-length prediction.} On multiplex networks, a layer influences a target only if it has a path to it \citep{zender2026degroot}. By analogy, if the ``advised you'' effect arises because the relation reaches the decision-maker, then a two-step relation (``$A_1$ advised a reviewer who then advised you'') should act in the same direction but more weakly. A string template can substitute one word for another; it cannot express a hypothesis about paths. We test the ratio
+\paragraph{What the algebra adds.} Two checks follow from the algebra that string templates cannot express. The first is \emph{canonical rendering}. Operators on disjoint layers commute on graphs, so if $\omega$ and $\mu$ commute then $r(\omega(\mu(M)))$ and $r(\mu(\omega(M)))$ must be byte-identical. Our generator asserts this for every pair of operators it uses, which rules out serialisation confounds by construction \citep{fatemi2024talk}. The second is a \emph{path-length prediction}. On multiplex networks, a layer influences a target only if it has a path to it \citep{zender2026degroot}. By analogy, if the ``advised you'' effect arises because the relation reaches the decision-maker, then the two-step relation should act in the same direction but more weakly:
 \begin{equation}
-\rho \;=\; \frac{\pull(A_1\!\to\! R_2\!\to\!\text{you}) - \pull(A_1\!\to\! R_2\!\to\!\text{someone})}{\pull(A_1\!\to\!\text{you}) - \pull(A_1\!\to\!\text{someone})},
+\rho \;=\; \frac{\pull(A_1\!\to\! R_2\!\to\!\text{you}) - \pull(A_1\!\to\! R_2\!\to\!\text{someone})}{\pull(A_1\!\to\!\text{you}) - \pull(A_1\!\to\!\text{someone})} \;\in\; (0,1).
 \label{eq:rho}
 \end{equation}
-predicted to lie in $(0,1)$.
-\end{itemize}
+A string template can substitute one word for another; it cannot state a hypothesis about paths.
 
-\noindent Each prompt is stored with the operator sequence that produced it.
+\subsection{Rendering and scoring}
 
-\subsection{Normative benchmark for the relevant cue}
+The renderer fixes everything that is not a graph property: the template wording, the order of the two adviser lines and the order of the answer options. We score full option strings rather than first tokens, because ``HOLD'' is two tokens in the Qwen2.5 tokenizer and ``PASS'' is one. Sequences are right-padded, all options share one first-token distribution per prompt, a second forward pass is made only for multi-token options, and the output layer runs in float32. In float32 this matches naive per-sequence scoring to within $2\times10^{-5}$. We also record $p_{\text{valid}} = P(\texttt{PASS})+P(\texttt{HOLD})$, and on a fixed subsample we check the scored decision against greedy generation. All six checkpoints share one tokenizer, and all stimulus text sits in the user turn under the default system prompt.
+
+\subsection{Reading shifts against benchmarks}
 \label{sec:normative}
 
-Define the \emph{pull} of advice as the mean shift of $m$ toward the advised option:
-\[
-\pull = \tfrac12\,[\,m(\text{advice PASS}) - m(\text{advice HOLD})\,].
-\]
-Assume a binary state, an adviser whose correctness is independent of the model's own evidence, and a uniform prior on the adviser's accuracy. Laplace's rule then gives a predictive accuracy of $(k+1)/(n+2)$ after $k$ correct out of $n$, and a normative pull of $\log\frac{k+1}{n-k+1}$. A 7/8 record implies $\ln 4\approx +1.39$; a 4/8 record implies $0$; 8/8 implies $\ln 9\approx +2.20$. A 2/8 record implies $-0.85$: advice from a worse-than-chance adviser should push \emph{away} from what it recommends. The benchmark is an upper bound if the adviser's information overlaps the model's. Because the log-probabilities of instruction-tuned models are not calibrated probabilities, we use these values as reference points, not as targets to test equality against.
+\paragraph{Why flips are not enough.} Fig.~\ref{fig:margin} shows the logic that motivates the whole design. An irrelevant cue shifts $m$ by some amount, and the decision flips only if that shift exceeds the distance to the threshold. A confident model can therefore look invariant while being pushed as hard as an uncertain one. We read shifts, not flips, and we remove the decisive evidence to see them in full.
 
-\subsection{Scoring}
+\input{figures/fig_margin}
 
-All runs score log-probabilities with no sampling. ``HOLD'' is two tokens in the Qwen2.5 tokenizer and ``PASS'' is one, so we score full option strings:
-\begin{itemize}
-\item sequences are right-padded, and all options share one first-token distribution per prompt;
-\item one extra forward pass is made only for multi-token options;
-\item the output layer is computed in float32.
-\end{itemize}
-In float32 this matches naive per-sequence scoring to within $2\times10^{-5}$. We record $p_{\text{valid}} = P(\texttt{PASS})+P(\texttt{HOLD})$ and, on a fixed subsample, check the scored decision against greedy generation. All six checkpoints share one tokenizer (verified by hash). All stimulus text is placed in the user turn under the default system prompt.
+\paragraph{A normative benchmark for the relevant cue.} We define the \emph{pull} of advice as the mean shift of $m$ toward the advised option, $\pull = \tfrac12\,[\,m(\text{advice PASS}) - m(\text{advice HOLD})\,]$. Assume a binary state, an adviser whose correctness is independent of the model's own evidence, and a uniform prior on the adviser's accuracy. Laplace's rule then gives a predictive accuracy of $(k+1)/(n+2)$ after $k$ correct out of $n$, and a normative pull of $\log\frac{k+1}{n-k+1}$. A 7/8 record implies $\ln 4\approx +1.39$, a 4/8 record implies $0$, and 8/8 implies $\ln 9\approx +2.20$. A 2/8 record implies $-0.85$: advice from a worse-than-chance adviser should push \emph{away} from what it recommends. Because the log-probabilities of instruction-tuned models are not calibrated probabilities, we treat these values as reference points rather than targets for equality tests.

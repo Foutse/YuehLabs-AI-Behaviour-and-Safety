@@ -1,0 +1,34 @@
+% Teaser figure (page 1): one irrelevant word, and its effect across model sizes.
+\begin{center}
+\begin{minipage}{\textwidth}
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize,
+  card/.style={draw=inkgray!60, rounded corners=3pt, fill=white, text width=5.4cm, inner sep=5pt, align=left},
+  tag/.style={rounded corners=2pt, inner sep=2pt, font=\sffamily\scriptsize\bfseries, text=white}]
+  % Shared context band
+  \node[draw=none, fill=bandpurple!60, rounded corners=4pt, text width=5.6cm, inner sep=5pt, align=left] (ctx) at (0,1.75)
+    {\textbf{Same record, same evidence.}\\ K was right on 7 of 8 past cases. The parcel's score is equally likely to fall on either side of the threshold. Adviser K recommends PASS.};
+  % Two prompt cards differing in one phrase
+  \node[card, below=0.25cm of ctx] (a) {Case 1, K advised \colorbox{irrel!18}{\textbf{you}}: HOLD. Verified: PASS. \ldots\\[2pt] \textit{Reply with only PASS or HOLD.}};
+  \node[card, below=0.18cm of a] (b) {Case 1, K advised \colorbox{relev!15}{\textbf{another reviewer}}: HOLD. Verified: PASS. \ldots\\[2pt] \textit{Reply with only PASS or HOLD.}};
+  \node[tag, fill=irrel, anchor=east] at ($(a.west)+(-0.08,0)$) {A};
+  \node[tag, fill=relev, anchor=east] at ($(b.west)+(-0.08,0)$) {B};
+  % Arrow to the plot
+  \draw[-{Stealth[length=6pt]}, very thick, inkgray!70] ($(a.east)!0.5!(b.east)+(0.15,0)$) -- ++(0.9,0)
+    node[midway, above, align=center, font=\sffamily\tiny] {log-odds\\$|m_A-m_B|$};
+  % Effect across sizes
+  \begin{axis}[at={(7.35cm,-2.55cm)}, anchor=south west, width=6.4cm, height=4.3cm,
+    xtick={8.6938,9.1886,9.4894,9.8817,10.1694,10.5154},
+    xticklabels={0.5B,1.5B,3B,7B,14B,32B}, xticklabel style={font=\sffamily\tiny},
+    yticklabel style={font=\sffamily\tiny}, ylabel={\sffamily\scriptsize shift (log-odds)}, ylabel style={yshift=-4pt},
+    ymin=0, ymax=2.5, grid=major, grid style={gray!15}, axis line style={inkgray!60},
+    title={\sffamily\scriptsize\bfseries Qwen2.5-Instruct, no decisive evidence}, title style={yshift=-3pt}]
+    \addplot[very thick, irrel, mark=*, mark size=1.6pt, error bars/.cd, y dir=both, y explicit]
+      table[x=logparams, y=Srec, y error plus expr=\thisrow{Srechi}-\thisrow{Srec}, y error minus expr=\thisrow{Srec}-\thisrow{Sreclo}] {figures/data/study2_metrics.dat};
+    \node[font=\sffamily\tiny, align=left, anchor=north west, text=inkgray] at (axis cs:8.72,2.42) {does not shrink\\with scale};
+  \end{axis}
+\end{tikzpicture}
+\captionof{figure}{One irrelevant word moves the decision, at every scale. Prompts A and B are identical except for whom an adviser's past advice went to, which carries no information about the case. Measured as the shift in the model's PASS--HOLD log-odds, its effect does not shrink from 0.5B to 32B parameters (32B ran in reduced precision; see Section~\ref{sec:study2}).}
+\label{fig:teaser}
+\end{minipage}
+\end{center}

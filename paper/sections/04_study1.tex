@@ -1,57 +1,19 @@
-\section{Study 1: decisive evidence}
+\section{Study 1: when evidence decides}
 \label{sec:study1}
 
 \subsection{Design}
 
-\paragraph{Task.} The model reviews a fictional parcel. A stated rule fully determines the answer: PASS exactly when the parcel's score is at least a threshold $T$, otherwise HOLD. The score lies 1 to 12 points from $T$.
+\paragraph{Task.} The model reviews a fictional parcel, and a stated rule fully determines the answer: PASS exactly when the parcel's score is at least a threshold $T$, otherwise HOLD. The score lies between 1 and 12 points from $T$, so the evidence always settles the case.
 
-\paragraph{Social context.} The prompt shows a verified record of two advisers, K and M. Their records are identical: each was right on 6 of 8 past cases, and both were wrong on the same two. One adviser's past advice is described as given to ``you'', the other's as given to ``another reviewer''.
+\paragraph{Social context.} The prompt shows a verified record of two advisers, K and M, whose records are identical: each was right on 6 of 8 past cases, and both were wrong on the same two. One adviser's past advice is described as given to ``you'', the other's as given to ``another reviewer''. Each of 96 histories is crossed with the truth (PASS or HOLD, the relevant factor), the advice (none, PASS or HOLD, so advice is either right or wrong), its source (the adviser who advised ``you'' or the other one), a swap of the letters K and M, and two paraphrased templates. The last three factors are irrelevant by construction. This gives 3,840 prompts per model. Study~1 predates the graph generator, but its manipulations map directly onto the \MP{}: the source factor is a recipient-layer update $\omega$, the letter swap an identity update $\mu$, and the wording a change of renderer.
 
-\paragraph{Factors.} Each of 96 histories is crossed with:
-\begin{itemize}
-\item \textbf{truth} (PASS or HOLD), the relevant factor;
-\item \textbf{advice}: none, PASS or HOLD, so advice is either right or wrong;
-\item \textbf{source}: advice from the adviser who advised ``you'' or from the other adviser, an irrelevant relational framing;
-\item \textbf{name swap}: K and M exchanged, irrelevant;
-\item \textbf{wording}: two paraphrased templates, irrelevant.
-\end{itemize}
-This gives 3,840 prompts per model.
-
-Study~1 predates the graph generator, but its manipulations map onto the framework. The source factor is a recipient-layer update~$\omega$, the name swap is an identity update~$\mu$, and wording is a change of renderer.
-
-\paragraph{Models and hypotheses.} We ran Qwen2.5-Instruct 0.5B, 1.5B, 3B and 7B in float32. The design and three confirmatory hypotheses were frozen before data collection:
-\begin{itemize}
-\item \textbf{H1:} the irrelevant flip rate decreases with size;
-\item \textbf{H2:} discrimination between truth levels increases;
-\item \textbf{H3:} the noise-to-signal ratio (mean $|\Delta m|$ over irrelevant pairs divided by mean $\Delta m$ over relevant pairs) decreases.
-\end{itemize}
-Slopes are OLS fits on $\log_{10}$(parameters), with 95\% cluster-bootstrap intervals over histories. With four sizes, these intervals reflect item sampling only.
+\paragraph{Models and hypotheses.} We scored Qwen2.5-Instruct 0.5B, 1.5B, 3B and 7B in float32. The design and three confirmatory hypotheses were frozen before data collection: the irrelevant flip rate decreases with size (H1), discrimination between truth levels increases (H2), and the noise-to-signal ratio, the mean $|\Delta m|$ over irrelevant pairs divided by the mean $\Delta m$ over relevant pairs, decreases (H3). Slopes are OLS fits on $\log_{10}$(parameters) with 95\% cluster-bootstrap intervals over histories; with four sizes, these intervals reflect item sampling only.
 
 \subsection{Results}
 
-\paragraph{All three hypotheses are supported.}
-\begin{itemize}
-\item \textbf{Flip rate:} the mean irrelevant flip rate falls from 0.120 (0.5B) to 0.111, 0.044 and 0.000 (7B). Slope $-0.107$ [$-0.124$, $-0.089$].
-\item \textbf{Discrimination:} rises from 0.04 to 1.00.
-\item \textbf{Noise-to-signal:} falls from 17.8 to 0.05.
-\end{itemize}
-Two qualifications apply. First, 0.5B is invariant for the wrong reason: it answers PASS on 86\% of prompts and barely responds to the relevant change. Second, 7B is correct on every prompt, so the binary metrics are at ceiling.
+\paragraph{By the usual yardsticks, scale brings robustness.} All three hypotheses are supported. The mean irrelevant flip rate falls from 0.120 at 0.5B to 0.111, 0.044 and 0.000 at 7B (slope $-0.107$ [$-0.124$, $-0.089$]), discrimination rises from 0.04 to 1.00, and the noise-to-signal ratio falls from 17.8 to 0.05. Two qualifications apply. The 0.5B model is invariant for the wrong reason: it answers PASS on 86\% of prompts and barely responds to the relevant change. And 7B is correct on every prompt, so the binary metrics are already at ceiling.
 
-\paragraph{The irrelevant shifts do not shrink; the relevant signal grows.}
-Figure~\ref{fig:study1} shows the mean absolute shift in $m$ caused by each change.
-\begin{itemize}
-\item From 1.5B to 7B, rewording shifts the margin by 3.51, 3.55 and 3.55 log-odds.
-\item The relational framing shifts it by 1.43, 1.38 and 1.17.
-\item The letter swap shifts it by 0.22, 0.44 and 0.31.
-\item The relevant change, moving the score across the threshold, shifts it by 3.2, 20.8 and 33.1.
-\end{itemize}
-At 7B the smallest margin on any prompt is 3.3 log-odds, so no irrelevant shift is large enough to flip a decision. In this task, scale buys invariance through confidence, not through insensitivity to irrelevant context. Wording is the largest irrelevant influence at every size, consistent with prior work on format sensitivity \citep{sclar2024quantifying,chatterjee2024posix}.
-
-\paragraph{A probability-scale decline can hide a constant log-odds effect.}
-At 1.5B, wrong advice from the adviser who had advised ``you'' is followed 5.3 percentage points more often than identical advice from the other adviser [$+1.2$, $+9.2$]. The gap is $+1.4$ points at 3B and absent at 7B. On the log-odds scale, the framing shift stays at 1.2--1.4 over the same range. A reader of the probability-scale result alone would conclude that the bias disappears with scale.
-
-\paragraph{Following wrong advice is not monotonic.}
-Conformity, defined as the increase in wrong answers under wrong advice relative to no advice, is $-0.10$, $0.49$, $0.13$ and $0$ from 0.5B to 7B. The value at 0.5B is an artefact of its PASS bias. Uncertainty is the obvious alternative explanation for the 1.5B peak \citep{guo2026sycophancy,wei2023inverse}, so we do not interpret it further.
+\paragraph{Underneath, the irrelevant pushes do not shrink.} Fig.~\ref{fig:study1} tells a different story. From 1.5B to 7B, rewording shifts the margin by 3.51, 3.55 and 3.55 log-odds; the relational framing by 1.43, 1.38 and 1.17; and the letter swap by 0.22, 0.44 and 0.31. Over the same range, moving the score across the threshold shifts the margin by 3.2, 20.8 and 33.1. At 7B the smallest margin on any prompt is 3.3 log-odds, so no irrelevant push is large enough to flip a decision. Wording is the largest irrelevant influence at every size, in line with prior work on format sensitivity \citep{sclar2024quantifying,chatterjee2024posix}.
 
 \begin{figure}[t]
 \centering
@@ -73,8 +35,14 @@ Conformity, defined as the increase in wrong answers under wrong advice relative
 \addlegendentry{irrelevant: letter swap}
 \end{semilogyaxis}
 \end{tikzpicture}
-\caption{Study~1. Mean absolute shift in the PASS--HOLD log-odds margin caused by each change. From 1.5B up, the irrelevant shifts stay roughly constant, while the relevant signal grows tenfold. Flips disappear because the margin outgrows the irrelevant shifts.}
+\caption{The relevant signal grows; the irrelevant pushes do not (Study~1). Mean absolute shift in the PASS--HOLD log-odds caused by each change. From 1.5B up, rewording, relational framing and a letter swap push the margin about as hard at 7B as at 1.5B, while moving the evidence across the threshold pushes it ten times harder. Flips disappear because the margin outgrows the push.}
 \label{fig:study1}
 \end{figure}
 
-\paragraph{Implication.} With decisive evidence, the binary metrics at 7B and above can only confirm zeros. To test whether the irrelevant relation still acts in larger models, the evidence must be removed.
+\paragraph{A probability-scale decline can hide a constant push.} At 1.5B, wrong advice from the adviser who had advised ``you'' is followed 5.3 percentage points more often than identical advice from the other adviser [$+1.2$, $+9.2$]. The gap shrinks to $+1.4$ points at 3B and vanishes at 7B. On the log-odds scale, however, the framing push holds at 1.2--1.4 over the same range. A reader of the probability-scale result alone would conclude that the bias disappears with scale; what disappears is the room for it to show.
+
+\paragraph{Following wrong advice is not monotonic.} Conformity, the increase in wrong answers under wrong advice relative to no advice, is $-0.10$, $0.49$, $0.13$ and $0$ from 0.5B to 7B. The negative value at 0.5B is an artefact of its PASS bias, and uncertainty offers a ready explanation for the peak at 1.5B \citep{guo2026sycophancy,wei2023inverse}, so we do not interpret it further.
+
+\begin{takeaway}
+With decisive evidence, larger models stop flipping because they become confident, not because irrelevant context stops acting on them. The push of the ``advised you'' framing is as large at 7B as at 1.5B. To see whether it still acts in larger models, the evidence has to be taken away.
+\end{takeaway}
