@@ -224,6 +224,14 @@ The pilot screened models give a mean λ of 0.37, a between-model SD of about 0.
 
 Nothing in §2–§7 changes. New hashes: run_model.py `c08b0006…6b9b`, screen_report.py `f018ec8b…207d`.
 
+## 9b. Deviation 1 (2026-12-23, after stage 1; no hypothesis measure computed)
+
+Stage 1 triggered the §8 stop rule (3 of 11 pass; `RESULTS_stage1.md`). The user chose to run full runs on the three models that passed (Qwen3 32B, Gemma 3 12B, Gemma 3 27B) as an **exploratory** out-of-sample check. This departs from the stop rule, and it is labelled as such everywhere.
+- H1–H3 and S1–S3 are **not tested**: k = 3 < 5. Panel means are reported descriptively only.
+- Reported per model, with the frozen code (`gain_analysis.py`, unchanged): λ and its 95% bootstrap interval, the placebos λ_letter and λ_order, d, λ_user, κ, κ/R(neutral), §6 eligibility, and the full-run screen.
+- The per-model question, fixed now: is λ's 95% interval above 0 for each model, and above the 0.10 SESOI? Models that pass stage 1 but turn out ineligible under §6 are reported, not dropped.
+- Budget ≈ $6 (5 jobs, the 27B and 32B models in 2 shards). The $20 cap is unchanged.
+
 ## 10. What we will not claim
 
 - That λ > 0 implies any harm in deployment. The task is a controlled toy decision.
