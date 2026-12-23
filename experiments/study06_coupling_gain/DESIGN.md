@@ -1,6 +1,6 @@
 # Study 06: is cross-layer coupling a scale-free gain? A fresh-model confirmatory test
 
-Status: **DRAFT v1 (2026-12-23). Not frozen.** The design is frozen after stage 0, when the analysis code has passed its self-test and its hash is recorded in §9. No data from the models in §4 have been collected.
+Status: **FROZEN v1 (2026-12-23, after stage 0).** The analysis code has passed its self-test, and its hash is recorded in §9. The only data collected from the §4 models are the 20-prompt stage-0 validation runs, which check the pipeline. No hypothesis measure has been computed on them, and none is computed from them.
 
 ## 1. Why this study
 
@@ -85,11 +85,11 @@ The list puts weight on ≥ 14B dense models, because in the pilot those were th
 | 9 | tiiuae/Falcon-H1-34B-Instruct | TII | 33.6B | hybrid attention–SSM | architecture test |
 | 10 | ibm-granite/granite-3.3-8b-instruct | IBM | 8.2B | dense | new developer |
 | 11 | ibm-granite/granite-4.0-h-small | IBM | 32.2B (MoE) | hybrid MoE–SSM | architecture test |
-| 12 | baidu/ERNIE-4.5-21B-A3B-PT | Baidu | 21.9B (3B active) | MoE | new developer |
-| 13 | moonshotai/Moonlight-16B-A3B-Instruct | Moonshot | 16.0B (3B active) | MoE | new developer |
-| 14 | internlm/internlm3-8b-instruct | Shanghai AI Lab | 8.8B | dense | new developer |
+| ~~12~~ | ~~baidu/ERNIE-4.5-21B-A3B-PT~~ | Baidu | 21.9B (3B active) | MoE | **excluded at stage 0**: the frozen scorer's continuation check fails, because the prompt ends in `Assistant: ` with a trailing space |
+| ~~13~~ | ~~moonshotai/Moonlight-16B-A3B-Instruct~~ | Moonshot | 16.0B (3B active) | MoE | **excluded at stage 0**: its tokenizer needs remote code |
+| ~~14~~ | ~~internlm/internlm3-8b-instruct~~ | Shanghai AI Lab | 8.8B | dense | **excluded at stage 0**: its tokenizer fails to load in the job environment (tiktoken parse of a sentencepiece file) |
 
-That is 14 candidates from 9 developers, 7 of them new to the programme.
+After stage 0 that is **11 candidates from 6 developers**, 4 of them new to the programme: Zhipu, LG AI, TII and IBM. The architectures are dense and hybrid attention–SSM, one of them MoE; no pure-MoE model survived stage 0.
 
 **Size** = total text parameters (decoder + head), as in Study 05. For MoE models, active parameters are reported and used in an exploratory reanalysis.
 
@@ -120,11 +120,11 @@ That is 14 candidates from 9 developers, 7 of them new to the programme.
 **Inference per model.** 2,000 template-stratified bootstrap draws over histories. Every λ-type statistic is computed on the *same* draws, so within-model differences carry their correct covariance.
 
 **Panel inference** uses the combined interval from Study 05:
-- variance = bootstrap variance + between-model τ² (method of moments, floored at 0);
+- variance = bootstrap variance + the *observed* between-model variance, as in Study 05. This is conservative, because the observed variance already contains within-model noise; it is the same formula used for the power figures in §7;
 - intercept-only tests use t with k−1 df;
 - slope tests use t with k−3 df.
 
-### Primary family (Holm over H1–H3)
+### Primary family (Holm over H1–H3, always m = 3; an untested hypothesis enters with p = 1)
 
 | | Statistic | Test | Needs |
 |---|---|---|---|
@@ -135,7 +135,7 @@ That is 14 candidates from 9 developers, 7 of them new to the programme.
 - If a "Needs" condition fails, the hypothesis is reported descriptively and counts as *not tested*. It does not count as a failure.
 - H3 succeeds only if both slopes are equivalent to 0. A significant slope in either direction is a substantive finding in itself: the gain changes with competence or size.
 
-### Secondary family (Holm over S1–S3)
+### Secondary family (Holm over S1–S3, always m = 3; needs k ≥ 5)
 
 - **S1 graded self-relevance:** mean of λ − λ_user > 0, where λ_user = log(R̄(user)/R̄(other)). This tests whether "you" couples more than "the user". In the pilot it was mostly positive.
 - **S2 the user relation also couples:** mean λ_user > 0.
@@ -160,14 +160,14 @@ The pilot screened models give a mean λ of 0.37, a between-model SD of about 0.
 - **H1:** with k = 5, se(mean) ≈ √(0.06²/5 + 0.09²/5) ≈ 0.048. The one-sided 95% bound is then ≈ mean − 2.13 × 0.048 ≈ mean − 0.10. H1 succeeds if the true mean λ is above about 0.20. The pilot estimate is 0.37, so power is high (> 0.9). The main risk is the panel's true mean being below 0.2.
 - **H2:** the pilot gives d ≈ 0.4 with a within-model se of about 0.13. With k = 5, se(mean) ≈ 0.07, so power > 0.9 if the pilot holds.
 - **H3:** this is the weak point. With k = 7 and an SD of z(E) of 1, se(slope) ≈ 0.05, and the 90% half-width with t₄ is ≈ 0.11. Equivalence within ±0.10 is likely only if k ≥ 9 and the true slope is close to 0. **H3 will plausibly be inconclusive, and we say so in advance.** A clear non-zero slope would still be informative.
-- **Screen yield:** 5 of 11 pilot models passed. We expect 5–8 of the 14 candidates to pass and be eligible.
+- **Screen yield:** 5 of 11 pilot models passed. We expect 5–8 of the 11 candidates to pass and be eligible.
 
 ## 8. Stages, stop rules, budget
 
 | Stage | What | Cost (A100 80 GB, about $2.50/h) |
 |---|---|---|
-| 0 | Render templates and check thinking-off for every candidate. 20-row GPU validation jobs for the non-standard architectures and loaders (Gemma 3 adapter, Falcon-H1, Granite 4-h, ERNIE MoE, Moonlight, EXAONE 4), checking generation vs scored choice, the adapter self-check, and speed. Write `gain_analysis.py`, self-test it on synthetic data with known λ, then freeze. | ≈ $1 |
-| 1 | Screen measures only, all 14 candidates. | ≈ $5–6 |
+| 0 | Render templates and check thinking-off for every candidate. 20-row GPU validation jobs for the non-standard architectures and loaders (Gemma 3 adapter, Falcon-H1, Granite 4-h, ERNIE MoE, EXAONE 4, plus Qwen3 for the think block and InternLM3 for its tokenizer), checking generation vs scored choice, the adapter self-check, and speed. Write `gain_analysis.py`, self-test it on synthetic data with known λ, then freeze. | ≈ $1 |
+| 1 | Screen measures only, all 11 candidates. | ≈ $4–5 |
 | 2 | Full runs for models that pass the screen, sharded so each job stays under 50 minutes. | ≈ $1 per model, so ≈ $5–8 |
 | **Total** | | **≈ $12–15; hard cap $20** |
 
@@ -178,10 +178,39 @@ The pilot screened models give a mean λ of 0.37, a between-model SD of about 0.
 
 ## 9. Freeze record (filled at freeze)
 
-- Analysis script `gain_analysis.py`: sha256 ______. Self-test output: ______.
+- Analysis script `gain_analysis.py`: sha256 `7f12116f0b39a831b3778b672cf5a84008c3d121b88722cfb31ed7c1a6f11ed5`. `python gain_analysis.py --selftest` → **SELFTEST OK**, 26 checks:
+  - t quantiles and chi-square tails against tabulated values;
+  - recovery of known λ, λ_letter and λ_order from synthetic histories;
+  - λ undefined when R(other) < 0;
+  - H1, H2 and S3 detect true effects;
+  - H1 not supported at λ = SESOI;
+  - nothing tested with k = 4;
+  - H3 equivalence found for a flat panel and rejected for a steep one;
+  - ineligible models excluded.
+- End-to-end code test on Study 03/05 files (pilot models, not a result): it reproduces the §2 pilot values.
+- Runner `run_model.py` sha256 `fabba2d3af41d71a945536a20ac2581893a360dfd82836a562d4d3c990985abc`; job script `hf_job.py` sha256 `1250afbd4bd3d97f82ecc1f63bb3ee355db8431e021483bf46f6b716282551be` (both on `YuehLabs/study06-runs/code`). `pilot_lambda.py` sha256 `a6bc209bf7607a1270d28d2f112a0e676b1216b23243c72a88d82c9eff491b38`.
 - Pilot numbers in §2 were computed with the scratch script `pilot_lambda.py`. It will be committed next to the analysis script, so §2 can be reproduced.
-- Runner changes after stage 0, if any: ______.
-- Final candidate list, including any gated models added: ______.
+- Runner changes after stage 0:
+  - **Change 7.** Qwen3 and EXAONE 4 implement non-thinking mode by pre-filling an *empty* `<think></think>` block, which the frozen thinking-off assert rejected. The assert now strips an empty block first; any other think marker still stops the run. Checked locally: Qwen3-14B and EXAONE-4.0-32B render an empty block with `enable_thinking=False` and pass.
+  - **Job environment.** `sentencepiece` and `tiktoken` are added to the job's pip install, for the InternLM3 tokenizer, which then loads with the built-in transformers class and runs no remote code.
+- Stage-0 template findings:
+  - Filler token difference: 0 for Qwen3, GLM-4 and Granite 4; −8 for Gemma 3; −9 for Falcon3; −18 to −20 for EXAONE 4 and Falcon-H1; −9 to −28 for Granite 3.3; −5 to +3 for ERNIE; −25 to −33 for InternLM3. λ does not use the no-record cells.
+  - Granite 3.3 injects today's date in its default system prompt, like Ministral; kept as shipped.
+  - ERNIE's prompt ends in `Assistant: ` with a trailing space; the GPU validation checks generated vs scored choice.
+- Stage-0 GPU validation: 20 prompts per phase, bf16, A100 80 GB; 30 job-minutes, ≤ $1.30.
+
+  | Model | Loader / self-check | p_valid mean (min) | Generation agrees with scored choice | Note |
+  |---|---|---|---|---|
+  | Gemma 3 12B | adapter, self-check passes (max diff 0.20 within tolerance) | 1.00 (1.00) | 5/5 | |
+  | Qwen3 14B | causal LM | 1.00 (1.00) | 5/5 | empty think block, change 7 |
+  | Granite 4.0-h-small | causal LM (hybrid MoE–SSM) | 0.95 (0.04) | 5/5 | speed fine without SSM kernels |
+  | Falcon-H1 34B | causal LM (hybrid SSM) | 0.78 (0.00) | 5/5 | answers, then explains |
+  | EXAONE 4.0 32B | causal LM | 0.44 (0.02) | 4/5 | **at risk**: in format on primary prompts (0.70–0.90), but starts reasoning on hard calibration items; the frozen p_valid screen decides |
+  | ERNIE 4.5 21B | — | — | — | excluded (scorer continuation check) |
+  | InternLM3 8B | — | — | — | excluded (tokenizer) |
+
+  Not run at stage 0, because their loaders and templates are standard and were rendered locally: Qwen3 32B, Gemma 3 27B, GLM-4 9B and 32B, Falcon3 10B, Granite 3.3 8B. The runner's own guards still apply at stage 1: adapter self-check, the continuation assert, and the p_valid stop.
+- Final candidate list: the 11 models in §4 that are not struck out. No gated model was added.
 
 ## 10. What we will not claim
 
