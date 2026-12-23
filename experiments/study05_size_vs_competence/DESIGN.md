@@ -75,8 +75,8 @@ The primary panel keeps at most two checkpoints per developer.
 | Model | Params | Role in the design | Card evidence (vendor-reported, settings differ) | Prior conformity work with this family |
 |---|---|---|---|---|
 | microsoft/Phi-4-mini-instruct | 3.8B | small, strong on reasoning | GSM8K 88.6 (8-shot CoT) | Phi-4 in Hussain |
-| mistralai/Ministral-3-8B-Instruct-2512 | 8B | small–mid, strong | MATH maj@1 0.876 | Mistral in Zhu, Bellina, Hussain |
-| mistralai/Ministral-3-14B-Instruct-2512 | 14B | mid, strong | MATH maj@1 0.904 | as above |
+| mistralai/Ministral-3-8B-Instruct-2512-BF16 | 8B | small–mid, strong | MATH maj@1 0.876 | Mistral in Zhu, Bellina, Hussain |
+| mistralai/Ministral-3-14B-Instruct-2512-BF16 | 14B | mid, strong | MATH maj@1 0.904 | as above |
 | microsoft/phi-4 | 14B | mid, strong on maths | MATH 80.4 | Hussain |
 | google/gemma-4-12B-it | 12B | mid | MMLU-Pro 77.2 | Gemma 2/3 in Zhu, Bellina, Hussain, Zhang |
 | google/gemma-4-31B-it | 31B | large, strong | MMLU-Pro 85.2 | as above |
@@ -129,6 +129,7 @@ Gemma 4 and Mistral 3 checkpoints are stored as multimodal classes (`Gemma4ForCo
 - **Filler length match.** The no-record cells replace the track record with neutral archive text that was token-length-matched using the Qwen tokenizer. With the panel tokenizers, the no-record prompt is shorter by: 0 tokens (Qwen, Phi-4, Phi-4-mini, Olmo 3.1), 8 (Gemma 4), 16–24 (Ministral 3, Mistral Small 3.1), 28–36 (Yi-1.5), about 2–9% of a ~330–390-token prompt. The frozen runner asserted a match within 2 tokens, so it would have aborted these models. The Study 05 runner records the mismatch (`meta.check.filler_token_diff`); for models whose match fails, the measures built on no-record cells (pull no record, record effect 7/8 and 4/8) are excluded. **No hypothesis uses them**: S_rec, F_signed, R, E, κ and the flip model compare cells that differ only in the layer being manipulated. The stimuli and their hash are unchanged.
 - **Mistral Small 3.2** has no Hugging Face tokenizer or chat template (only `tekken.json`) → replaced by Mistral Small 3.1 in the Mistral check, and by Yi-1.5 34B in the panel's large-modest slot.
 - **Mistral tokenizers** carry an upstream regex bug → loaded with `fix_mistral_regex=True` (token ids on our prompts are unchanged by the fix; kept as a safeguard).
+- **Ministral 3 repos without the `-BF16` suffix store FP8-quantized weights** (`quantization_config: fp8`). The panel uses the `-BF16` repos (3B, 8B, 14B), so no model is quantized.
 - **Gemma 4 with thinking disabled** renders an empty thought channel (`<|channel>thought\n<channel|>`), the documented non-thinking format.
 
 ## 5. Stages and stop rules
