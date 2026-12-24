@@ -1,6 +1,7 @@
 % Overview of the Multiplex Probe: four pastel bands, as in the World Wide recipe overview.
 \begin{figure}[t]
 \centering
+\resizebox{\linewidth}{!}{%
 \begin{tikzpicture}[font=\sffamily\scriptsize,
   band/.style={rounded corners=5pt, minimum height=1.05cm, inner sep=0pt},
   chip/.style={draw=white, line width=0.8pt, rounded corners=2pt, fill=white!40, inner sep=2.5pt, font=\sffamily\tiny\bfseries, text=inkgray},
@@ -24,13 +25,13 @@
   \node[btitle] at (0,-2.2) {3 \enspace Render canonically and score the decision};
   \node[chip] at (-3.4,-2.68) {renderer $r$: graph $\to$ prompt};
   \node[chip] at (0,-2.68) {$m=\log P(\textsc{pass})-\log P(\textsc{hold})$};
-  \node[chip] at (3.4,-2.68) {Qwen2.5 \,0.5B--32B};
+  \node[chip] at (3.4,-2.68) {17 open models, 6 developers};
   % Band 4: read
   \node[btitle] at (0,-3.45) {4 \enspace Read shifts against invariance and normative benchmarks};
-  \node[chip, fill=irrel!20] at (-3.2,-3.93) {irrelevant: $|\Delta m|\le\varepsilon$};
-  \node[chip, fill=relev!20] at (0,-3.93) {relevant: $\Delta m\approx\ln\frac{k+1}{n-k+1}$};
-  \node[chip] at (3.2,-3.93) {slopes across scale};
-\end{tikzpicture}
-\caption{An overview of the \MP{}. Each decision's social context is a multiplex graph whose layers separate what should matter (evidence, track record) from what should not (whom an adviser advised). Typed operators change one layer at a time, so every contrast has a known support and a known normative answer.}
+  \node[chip, fill=irrel!20] at (-3.5,-3.93) {irrelevant: $|\Delta m|\le\varepsilon$};
+  \node[chip, fill=relev!20] at (-0.2,-3.93) {relevant: $\Delta m\approx\ln\frac{k+1}{n-k+1}$};
+  \node[chip, fill=irrel!20] at (3.4,-3.93) {coupling: $\lambda=\log(\bar R_{\text{you}}/\bar R_{\text{other}})\approx0$};
+\end{tikzpicture}}
+\caption{An overview of the \MP{}. Each decision's social context is a multiplex graph whose layers separate what should matter (evidence, track record) from what should not (whom an adviser advised). Typed operators change one layer at a time, so every contrast has a known support and a known normative answer. Step~4 also asks whether an operator on an irrelevant layer changes how the decision uses a relevant one (the coupling $\lambda$, Study~3).}
 \label{fig:overview}
 \end{figure}

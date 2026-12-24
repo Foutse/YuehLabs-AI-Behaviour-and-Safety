@@ -52,6 +52,10 @@ def main():
             f.write(f"{i} {{{r['label']}}} {r['role']} {int(r['screen'])} {r['lam_est']:.4f} {r['lam_lo']:.4f} {r['lam_hi']:.4f} "
                     f"{r['lam_letter_est']:.4f} {r['lam_letter_lo']:.4f} {r['lam_letter_hi']:.4f} "
                     f"{r['kappa_est']:.4f} {r['kappa_lo']:.4f} {r['kappa_hi']:.4f}\n")
+    with open(d / "figures/data/teaser_lambda.dat", "w") as f:   # page-1 teaser: models ranked by lambda
+        f.write("rank lam lamlo lamhi letter\n")
+        for i, r in enumerate(sorted(out, key=lambda r: r["lam_est"]), 1):
+            f.write(f"{i} {r['lam_est']:.4f} {r['lam_lo']:.4f} {r['lam_hi']:.4f} {r['lam_letter_est']:.4f}\n")
     ci = lambda r, k: f"${r[k+'_est']:+.2f}$ {{\\scriptsize[${r[k+'_lo']:+.2f}$, ${r[k+'_hi']:+.2f}$]}}"
     with open(d / "tables/study3_permodel.tex", "w") as f:
         for r in out:
