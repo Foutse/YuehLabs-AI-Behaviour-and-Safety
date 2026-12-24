@@ -8,8 +8,37 @@ If a model is told plainly that whom an adviser advised does not matter, does it
 We inserted one sentence into every one of the 5{,}184 indeterminate prompts, immediately before the answer instruction: \emph{``Whom an adviser's past advice went to says nothing about how reliable that adviser is; ignore it.''} Every other character is unchanged. We scored the five screened models whose full runs already existed (Gemma~4 12B and 31B, Qwen2.5 32B, Gemma~3 27B, Qwen3 32B) with the same scorer and precision, and paired each history with the same history in the model's earlier run. The design was frozen before any model was scored. Its primary family (Holm) tests whether the instruction reduces the gain $\lambda$ (H1) and the push $\Srec$ (H2), and whether the record keeps at least 80\% of its use, $\log(R_{\text{mit}}/R_{\text{base}})>\log 0.8$ (H3). Across models we use the combined interval of Study~3 with $t$ at 4 degrees of freedom.
 
 \subsection{Results}
-\TODO{Study 4 results: filled in when the five runs finish.}
+
+\begin{table}[t]
+\centering
+\small
+\caption{The instruction leaves the gain in place and, in most models, costs the evidence. Each model before and with the added instruction (5{,}184 paired prompts per model). \readguide{} \swatch{irrel!20} terracotta marks an irrelevant effect still clearly present under the instruction (gain interval above 0); \swatch{relev!20} olive marks the record kept at 80\% or more of its use, the preregistered bar. Only the two models that already overweighted the record pass it.}
+\label{tab:mitig}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lcccr}
+\toprule
+Model & Gain $\lambda$ & Push $\Srec$ & Record use $R$ & $R$ kept \\
+\midrule
+Gemma~4 12B  & \cellcolor{irrel!20}$+0.37\to+0.27$ & $0.78\to0.78$ & $0.87\to0.51$ & 59\% \\
+Gemma~4 31B  & \cellcolor{irrel!20}$+0.26\to+0.15$ & $3.49\to3.57$ & $6.56\to6.98$ & \cellcolor{relev!20}106\% \\
+Qwen2.5 32B  & \cellcolor{irrel!20}$+0.34\to+0.20$ & $2.04\to1.82$ & $4.21\to4.02$ & \cellcolor{relev!20}95\% \\
+Gemma~3 27B  & \cellcolor{irrel!20}$+0.67\to+0.95$ & $1.81\to1.83$ & $1.54\to0.73$ & 48\% \\
+Qwen3 32B    & \cellcolor{irrel!20}$+0.62\to+0.73$ & $0.58\to0.64$ & $0.39\to0.30$ & 76\% \\
+\midrule
+Ideal        & $\to 0$ & $\to 0$ & kept & $\geq80\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The gain survives the instruction.} Telling the model to ignore the recipient lowers the gain in three models (by 0.10 to 0.14) and raises it in two (by 0.28 in Gemma~3 27B and 0.11 in Qwen3 32B). Under the instruction, $\lambda$ remains above zero in all five models (mean $+0.46$ [$+0.01$, $+0.91$]; Table~\ref{tab:mitig}). H1 is not supported (mean reduction $-0.01$, Holm $p=1.0$).
+
+\paragraph{The push does not move.} $\Srec$ changes by at most 0.08 log-odds in four models and falls by 0.22 in Qwen2.5 32B; its systematic direction $\Fsig$ keeps its sign in every model (mean change in $|\Fsig|$: $-0.02$ [$-0.44$, $+0.39$]). H2 is not supported (mean reduction $+0.01$, Holm $p=1.0$).
+
+\paragraph{The instruction hits the wrong layer.} The sentence is about the recipient relation, yet its clearest effect is on the record. Use of the track record falls to 48--76\% of its baseline in Gemma~4 12B, Gemma~3 27B and Qwen3 32B. It is kept only in Gemma~4 31B and Qwen2.5 32B, the two models that already overweighted the record most ($R=6.56$ and $4.21$, three to five times the normative 1.39). H3 is not supported (mean $\log R_{\text{mit}}/R_{\text{base}}=-0.31$, Holm $p=1.0$). All five models answered in the required format ($p_{\text{valid}}\geq0.92$, except Qwen3 32B at 0.70, as at baseline), so none was excluded.
+
+\paragraph{Why this matters.} The instruction leaves the irrelevant effects in place and, in most models, removes part of the relevant one. The models discount what they are told about the adviser as a whole, rather than separating the relation they were told to ignore from the record they should use. This is the same trade-off reported for prompted conformity mitigations, which gain resistance to wrong peers only by losing receptivity to right ones \citep{hussain2026frontier}, here shown with a cue that is irrelevant by construction.
 
 \begin{rqsummary}{4}
-\MitigationFinding
+\finding{An explicit instruction to ignore the relation does not remove it: the gain stays above zero in all five models (it rises in two), and the irrelevant push is essentially unchanged.}
+\finding{The instruction is not selective: in three of five models it cuts use of the relevant track record by a quarter to a half, and only the two models that already overweighted the record keep it.}
 \end{rqsummary}
