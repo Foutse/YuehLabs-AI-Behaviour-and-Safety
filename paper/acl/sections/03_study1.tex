@@ -1,0 +1,33 @@
+\section{Study 1: When Evidence Decides}
+\label{sec:study1}
+
+\paragraph{Design.} A stated rule fully determines the answer: PASS exactly when the parcel's score is at least a threshold $T$, with the score 1 to 12 points from $T$. Two advisers, K and M, have identical records (6/8, wrong on the same two cases); one adviser's past advice is described as given to ``you'', the other's to ``another reviewer''. Each of 96 histories is crossed with the truth (the relevant factor), the advice (none, PASS or HOLD), its source (the adviser who advised ``you'' or the other), a swap of the letters and two paraphrased templates; the last three are irrelevant by construction. The source factor is a recipient update $\omega$, the swap an identity update $\mu$, the wording a change of renderer. We scored Qwen2.5-Instruct \citep{qwen2025qwen25} 0.5B, 1.5B, 3B and 7B in float32 (3,840 prompts each). Three hypotheses were frozen before data collection: with size, the irrelevant flip rate decreases (H1), discrimination between truth levels increases (H2), and the noise-to-signal ratio decreases (H3).
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[
+  width=\columnwidth, height=5.0cm,
+  xlabel={\small Model size}, ylabel={\small Mean $|\Delta m|$ (log-odds)},
+  xtick={8.6902,9.1875,9.4900,9.8820}, xticklabels={0.5B,1.5B,3B,7B},
+  tick label style={font=\footnotesize},
+  legend style={font=\scriptsize, draw=none, at={(0.5,1.02)}, anchor=south}, legend columns=2, legend cell align=left,
+  ymin=0.05, ymax=60, grid=major, grid style={gray!20},
+]
+\addplot[thick, ylnavy, mark=*] table[x=logparams, y=relevant] {figures/data/study1_shifts.dat};
+\addlegendentry{relevant: crosses threshold}
+\addplot[thick, irrel, mark=square*] table[x=logparams, y=wording] {figures/data/study1_shifts.dat};
+\addlegendentry{irrelevant: wording}
+\addplot[thick, ylgold!85!black, mark=triangle*] table[x=logparams, y=framing] {figures/data/study1_shifts.dat};
+\addlegendentry{irrelevant: ``advised you''}
+\addplot[thick, gray, mark=diamond*] table[x=logparams, y=name] {figures/data/study1_shifts.dat};
+\addlegendentry{irrelevant: letter swap}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{\textbf{The relevant signal grows; the irrelevant pushes do not (Study~1).} Mean absolute log-odds shift caused by each change. Flips disappear because the margin outgrows the push.}
+\label{fig:study1}
+\end{figure}
+
+\paragraph{By the usual yardsticks, scale brings robustness.} All three hypotheses are supported. The irrelevant flip rate falls from 0.120 at 0.5B to 0.111, 0.044 and 0.000 at 7B (slope $-0.107$ per decade [$-0.124$, $-0.089$]), discrimination rises from 0.04 to 1.00, and the noise-to-signal ratio falls from 17.8 to 0.05. The 0.5B model is invariant for the wrong reason: it answers PASS on 86\% of prompts.
+
+\paragraph{Underneath, the irrelevant pushes do not shrink.} From 1.5B to 7B, rewording shifts the margin by 3.51, 3.55 and 3.55 log-odds, the ``advised you'' framing by 1.43, 1.38 and 1.17, and the letter swap by 0.22, 0.44 and 0.31 (Fig.~\ref{fig:study1}). Over the same range, moving the score across the threshold shifts it by 3.2, 20.8 and 33.1. At 7B the smallest margin on any prompt is 3.3, so no irrelevant push can flip a decision. On the probability scale the bias seems to vanish: wrong advice from the adviser who had advised ``you'' is followed 5.3 points more often at 1.5B [$+1.2$, $+9.2$], 1.4 at 3B and 0 at 7B. On the log-odds scale the push holds at 1.2--1.4. What disappears is the room for it to show. To see whether it still acts, the evidence has to be taken away.

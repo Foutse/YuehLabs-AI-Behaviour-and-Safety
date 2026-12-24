@@ -1,0 +1,24 @@
+% Concept schema: why flip rates hide sensitivity (margin vs shift), and why removing evidence reveals it.
+\begin{figure*}[t]
+\centering
+\resizebox{0.86\textwidth}{!}{\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth]
+  \newcommand{\panel}[6]{% #1 y, #2 title, #3 margin position, #4 shifted position, #5 verdict, #6 verdict colour
+    \draw[inkgray!70, thick, ->] (-3.6,#1) -- (3.8,#1) node[right, font=\sffamily\tiny] {$m$};
+    \fill[bandterra!35] (-3.6,{#1-0.32}) rectangle (0,{#1+0.32});
+    \fill[bandgold!35] (0,{#1-0.32}) rectangle (3.6,{#1+0.32});
+    \node[font=\sffamily\tiny, text=inkgray!80] at (-1.8,{#1-0.48}) {HOLD};
+    \node[font=\sffamily\tiny, text=inkgray!80] at (1.8,{#1-0.48}) {PASS};
+    \draw[inkgray, thick] (0,{#1-0.36}) -- (0,{#1+0.36});
+    \node[anchor=east, font=\sffamily\scriptsize\bfseries, text width=3.2cm, align=right] at (-3.8,#1) {#2};
+    \fill[inkgray] (#3,#1) circle (2.4pt);
+    \draw[->, very thick, irrel] (#3,{#1+0.18}) to[bend left=35] node[above, font=\sffamily\tiny] {same shift} (#4,{#1+0.18});
+    \draw[irrel, thick, fill=white] (#4,#1) circle (2.4pt);
+    \node[anchor=west, font=\sffamily\scriptsize\bfseries, text=#6, text width=3.0cm] at (4.3,#1) {#5};}
+  \panel{1.9}{Small model,\\decisive evidence}{0.6}{-0.9}{decision flips}{irrel}
+  \panel{0.6}{Large model,\\decisive evidence}{2.9}{1.4}{no flip: looks invariant}{inkgray}
+  \panel{-0.7}{Any model,\\no decisive evidence}{0.0}{-1.5}{shift fully visible}{relev}
+  \draw[decorate, decoration={brace, amplitude=4pt, mirror}, inkgray!70] (0,0.25) -- (2.9,0.25) node[midway, below=3pt, font=\sffamily\tiny] {margin};
+\end{tikzpicture}}
+\caption{Flip rates confound two quantities. An irrelevant cue shifts the log-odds margin $m$ by some amount, and the decision flips only if that shift exceeds the distance to the threshold. A larger model with more confident evidence can stop flipping while being shifted just as much (Study~1). Removing the decisive evidence sets the margin to zero and exposes the shift itself (Study~2).}
+\label{fig:margin}
+\end{figure*}

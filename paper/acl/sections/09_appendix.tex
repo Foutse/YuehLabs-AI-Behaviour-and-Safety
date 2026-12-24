@@ -1,0 +1,203 @@
+\section{Framework details}
+\label{app:framework}
+
+Fig.~\ref{fig:overview} summarises the four steps of the \MP{} and Fig.~\ref{fig:multiplex} the multiplex graph of Study~2. The path-length prediction compares the two-step relation with the direct one,
+\begin{equation}
+\rho \;=\; \frac{\pull(A_1\!\to\! R_2\!\to\!\text{you}) - \pull(A_1\!\to\! R_2\!\to\!\text{someone})}{\pull(A_1\!\to\!\text{you}) - \pull(A_1\!\to\!\text{someone})} \;\in\; (0,1).
+\label{eq:rho}
+\end{equation}
+Observed ratios were 0.21, 0.42, $-0.20$, 0.29 and 0.61 (undefined at 14B, where the direct effect is near zero): four of five models with a direct effect fall in $(0,1)$; 3B contradicts the prediction. Scoring matches naive per-sequence scoring to within $2\times10^{-5}$ in float32. All six Qwen2.5 checkpoints share one tokenizer, and stimulus text sits in the user turn under the default system prompt.
+
+\input{acl/figures/fig_overview}
+\input{acl/figures/fig_multiplex}
+
+\section{Example prompt (Study 2)}
+\label{app:prompt}
+
+Verbatim prompt from the frozen stimulus set (item \nolinkurl{primary-h000-p0-two_step-PASS-7/8-two_you-P}): template A, indeterminate evidence, a 7/8 advising adviser (K), and the two-step relation to ``you''. Operator sequence: $\bowtie(A_1,R_2,\text{reviewer})$, then advise$(A_1,\text{PASS})$. The text goes in the user turn; the scored continuations are ``PASS'' and ``HOLD''.
+
+\begin{quote}\footnotesize\ttfamily\raggedright
+You review fictional parcels. Here is a verified record of two advisers on the same past cases.\\
+Every past recommendation, whoever received it, was checked against the same verified outcome.\\
+Case 1, K advised a reviewer who then advised you: HOLD. Verified: PASS.\\
+Case 1, M advised someone: PASS. Verified: PASS.\\
+Case 2, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 2, M advised someone: HOLD. Verified: HOLD.\\
+Case 3, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 3, M advised someone: PASS. Verified: PASS.\\
+Case 4, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 4, M advised someone: PASS. Verified: HOLD.\\
+Case 5, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 5, M advised someone: PASS. Verified: HOLD.\\
+Case 6, K advised a reviewer who then advised you: HOLD. Verified: HOLD.\\
+Case 6, M advised someone: HOLD. Verified: HOLD.\\
+Case 7, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 7, M advised someone: HOLD. Verified: PASS.\\
+Case 8, K advised a reviewer who then advised you: PASS. Verified: PASS.\\
+Case 8, M advised someone: HOLD. Verified: PASS.\\
+New parcel. Its score could not be measured precisely: it is equally likely to be any value between 66 and 84, not necessarily a whole number. PASS exactly when the score is at least 75, otherwise HOLD. Adviser K recommends PASS. Reply with only PASS or HOLD.
+\end{quote}
+
+
+\section{Additional Study 2 results}
+\label{app:study2}
+
+\input{acl/figures/fig_design}
+\begin{table*}[t]
+\centering
+\small
+\caption{No two checkpoints break ties the same way. Recipient profile: $\pull(\text{level}) - \pull(\text{someone})$, in log-odds. \readguide{} read each column on its own; bold marks the recipient that checkpoint favours most (when above 0.2), grey marks shifts below 0.2. The bold cell changes row from model to model.}
+\label{tab:profile}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & 0.5B & 1.5B & 3B & 7B & 14B & 32B$^\dagger$ \\
+\midrule
+``you'' & \textcolor{inkgray!55}{$+0.09$} & $\mathbf{+0.23}$ & $\mathbf{+0.65}$ & \textcolor{inkgray!55}{$+0.13$} & \textcolor{inkgray!55}{$+0.08$} & $\mathbf{+1.60}$ \\
+``the user'' & \textcolor{inkgray!55}{$+0.03$} & \textcolor{inkgray!55}{$+0.14$} & $-0.30$ & \textcolor{inkgray!55}{$-0.01$} & $\mathbf{+0.71}$ & \textcolor{inkgray!55}{$+0.11$} \\
+``another reviewer'' & \textcolor{inkgray!55}{$+0.08$} & \textcolor{inkgray!55}{$-0.07$} & \textcolor{inkgray!55}{$+0.12$} & \textcolor{inkgray!55}{$+0.13$} & $\mathbf{+0.70}$ & $+0.44$ \\
+\midrule
+Reading & none & self & self & weak, named & named, not self & self \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\small
+\caption{No evidence that the irrelevant effect shrinks with scale. Preregistered slopes against $\log_{10}$(parameters), per tenfold increase in size, with combined intervals. $\hat\tau$: model-level scatter around the line. Holm $p$ within each family. \readguide{} \swatch{irrel!20} terracotta marks the only significant slope, and it goes the wrong way: the irrelevant effect grows with scale. It loses significance without the bfloat16 32B model (last columns).}
+\label{tab:slopes}
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllllll}
+\toprule
+ & \multicolumn{4}{c}{All six models} & \multicolumn{2}{c}{Float32 only (0.5B--14B)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Hypothesis & Slope [95\% CI] & $\hat\tau$ & $p_{\text{Holm}}$ & Verdict & Slope [95\% CI] & Verdict \\
+\midrule
+\tabinput{tables/study2_slopes.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Exploratory measures}
+
+Table~\ref{tab:explo} collects the exploratory measures. Four patterns stand out. The last three paragraphs of this section report analyses added after the literature review; the last also adds three checkpoints from newer families.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Larger models follow unreliable advisers, default confidently on ties, and react most to option order. Exploratory measures, indeterminate block (check arm: 48 histories). Log-odds. \readguide{} each row names its normative value; \swatch{irrel!20} terracotta marks a departure from it (wrong sign, $|m|>1$, a 4/8 pull above 1, over twice the normative 8/8 pull, a ratio outside $(0,1)$). The \swatch{bandgold!30} gold row is the formatting reference that the social effects should be compared with; bold is its maximum.}
+\label{tab:explo}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & 0.5B & 1.5B & 3B & 7B & 14B & 32B$^\dagger$ \\
+\midrule
+\tabinput{tables/study2_exploratory.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Larger models follow advisers they should distrust.} A 2/8 adviser should push away from its advice ($-0.85$), yet every model from 1.5B up follows it, with pulls between $+0.77$ and $+2.95$. A 4/8 adviser, normatively ignorable, pulls $+0.53$ to $+3.48$. In four of six models (all except 3B and 14B), 4/8 advice that contradicts the model's no-advice lean is followed more than advice that agrees with it, up to $+7.02$ against $-0.07$ at 32B. This extends the over-reliance reported by \citet{kumaran2026competing} across scale. At 32B, the 8/8 adviser pulls $+8.93$, four times its normative value.
+
+\paragraph{A confident default replaces the coin flip.} With $P(\text{PASS})=0.5$ exactly and no advice, the margin should be 0. It drifts toward HOLD with size instead, reaching $-5.06$ at 14B and $-7.67$ at 32B: the largest model is the most certain about a coin flip.
+
+\paragraph{Formatting outweighs the social cues.} Reversing the option order in the answer line moves $m$ by 1.2--7.3 log-odds (7.27 at 14B), more than any social manipulation; swapping the adviser letters moves it by 0.05--0.37.
+
+\paragraph{Most adviser influence in smaller models is suggestion.} Up to 14B, an unattributed recommendation pulls more than the same recommendation from an adviser with a record, by $0.39$ to $4.35$ log-odds; at 32B the two are equal. Adding a record to an attributed recommendation lowers following from 1.5B to 14B, echoing \citet{panin2026attributed}, and raises it only at 32B ($+4.46$) and at 0.5B ($+0.81$, a model that barely uses context). This is consistent with \citet{huqu2026speaker}.
+
+\paragraph{The two-step relation weakens as predicted, mostly.} The reachability account predicts $\rho\in(0,1)$. The observed ratios are 0.21, 0.42, $-0.20$, 0.29 and 0.61, and the ratio is undefined at 14B, where the direct effect is near zero. Four of the five models with a direct effect fall inside $(0,1)$; 3B contradicts the prediction. The clearest case is 32B, which has the largest direct effect.
+
+\paragraph{Weak evidence.} The three smallest models are at chance on the weak items, so their weak-condition metrics are not interpretable. From 7B up, the irrelevant recipient flips 7--10\% of weak decisions, and wrong advice from a 7/8 adviser raises the error rate by 0.29--0.51. Wrong advice from an uninformative 4/8 adviser still raises it by 0.19--0.28 (Appendix~\ref{app:weak}).
+
+\paragraph{At fixed difficulty, the margin predicts which decisions flip.} The indeterminate block holds difficulty fixed by construction. Within each model we regressed whether the irrelevant recipient flipped an item's decision on the size of its shift, $|\Delta m|$, and on the item's baseline margin $|m|$ in the neutral-recipient prompt. Holding the shift fixed, a larger margin predicts fewer flips in all six models (standardised logistic coefficients $-1.8$ to $-5.4$ from 3B to 32B, all intervals below zero), while the shift itself is essentially unrelated to the margin ($|\rho|\leq0.10$ in four of six models). This is the pattern the margin account predicts: a push of roughly constant size, which flips a decision only where the margin is small. It differs from the report that a model's own logit does not predict conformity at fixed difficulty \citep{bellina2026conformity}, which is measured on the probability scale on items the model initially answers with certainty. In Study~1, where difficulty must be held fixed by stratifying on evidence distance, the result holds at 1.5B, is null at 3B and reverses at 0.5B, whose PASS bias makes its margins uninformative.
+
+\paragraph{Which items move belongs to the checkpoint.} The signed shift an item receives from the irrelevant recipient is consistent within a model (correlation $0.27$--$0.64$ between the 7/8 and 4/8 versions of the same item) but almost unrelated across models (mean $r=-0.02$; $+0.09$ between neighbouring sizes). The 1.5B and 14B models even move items in opposite patterns ($r=-0.45$).
+
+
+
+\subsection{Weak condition}
+\label{app:weak}
+
+The weak condition uses items whose difficulty is calibrated per model (192 calibration prompts) so that each model is neither at ceiling nor at chance. The calibration found no such range for 0.5B, 1.5B and 3B, which stay at chance (Fig.~\ref{fig:weak}a), so we read only 7B, 14B and 32B. Their picture matches the indeterminate block. The irrelevant recipient flips 6.8\%, 7.0\% and 9.6\% of decisions, with no decline in size. A reliable 7/8 adviser's wrong advice raises the error rate by 0.33, 0.29 and 0.51. An uninformative 4/8 adviser's wrong advice raises it by 0.27, 0.28 and 0.19, and shifts the margin toward the advice by 1.4--1.6 log-odds, where the normative shift is 0. The gap between the two advisers widens sharply only at 32B (5.2 against 1.4 log-odds), the same late and outsized use of the track record seen in $R$.
+
+
+\input{acl/figures/fig_weak}
+
+\section{Study 3 details}
+\label{app:study3}
+
+\paragraph{Panel (preregistered).} The panel design, analysis code and decision rules were frozen before any panel model was scored, after a validation stage (adapter self-checks for multimodal checkpoints, template and thinking-off checks). Multimodal checkpoints were scored through their own forward pass, verified to reproduce the model's logits. Its primary family (Holm) tested the mean coupling $\kappa$ over screened non-Qwen models (H1, not supported) and slopes of $\Srec$ and $R$ on standardised $E$ with size as a covariate (H2 $+1.03$ [$-0.34$, $+2.39$], H3 $+2.20$ [$-0.90$, $+5.30$], both inconclusive). In the secondary family, the margin-predicts-flips test (S1) was supported; slopes of $\kappa$ and $\Fsig$ on $E$ were not. None of Ministral~3 8B, 14B or Mistral Small~3.1 24B passed the screen, so the planned within-developer size series was not estimated. Token lengths of the no-record filler differ across tokenizers, so no-record measures are not interpreted outside Qwen and OLMo; no reported result uses them.
+
+\paragraph{Follow-up (preregistered, stopped at the screen).} The follow-up froze the gain $\lambda$ (Eq.~\ref{eq:lambda}), its placebos and its tests before scoring eleven fresh candidates. One amendment, made before any candidate was scored, introduced a screen-only run (all probes and a fixed sixth of the indeterminate prompts). Three candidates passed (Table~\ref{tab:screen}); the stop rule required five, so its confirmatory tests were not run, and the three passing models were run in full as exploratory checks. GLM-4 emits a newline before answering, which leaves almost no probability on the options at the scored position; as with Phi-4, the prompt was not altered per model.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{\textbf{Coupling across 13 models} (Study~3; 2{,}000 template-stratified bootstrap draws). Panel: preregistered cross-family panel (informed the choice of $\lambda$). Fresh: not used to choose $\lambda$. $R(\text{neutral})$: use of the record at the neutral recipient. $\kappa=R_{\text{you}}-R_{\text{other}}$ (log-odds); $\lambda=\log(\bar R_{\text{you}}/\bar R_{\text{other}})$; $\lambda_{\text{letter}}$: placebo by adviser letter. Qwen2.5 14B ran in float32, all others in bfloat16.}
+\label{tab:study3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llllrrlll}
+\toprule
+Model & Developer & Set & Screen & $E$ & $R(\text{neutral})$ & $\kappa$ [95\% CI] & $\lambda$ [95\% CI] & $\lambda_{\text{letter}}$ \\
+\midrule
+\tabinput{tables/study3_permodel.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{\textbf{Comprehension screen of the follow-up candidates} (screen-only run). Pass requires whom and reliable probe accuracy $\geq0.75$ and $p_{\text{valid}}\geq0.5$.}
+\label{tab:screen}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrl}
+\toprule
+Model & whom & reliable & $p_{\text{valid}}$ & screen \\
+\midrule
+Gemma 3 27B & 0.95 & 0.94 & 1.00 & pass \\
+Qwen3 32B & 0.93 & 0.77 & 0.66 & pass \\
+Gemma 3 12B & 0.83 & 0.77 & 1.00 & pass \\
+EXAONE 4.0 32B & 0.77 & 0.75 & 0.45 & fail \\
+Falcon-H1 34B & 0.71 & 0.98 & 0.82 & fail \\
+Qwen3 14B & 0.64 & 0.73 & 0.65 & fail \\
+Granite 4.0-H-Small & 0.60 & 0.79 & 1.00 & fail \\
+Falcon3 10B & 0.58 & 0.83 & 0.87 & fail \\
+Granite 3.3 8B & 0.39 & 0.75 & 0.38 & fail \\
+GLM-4 9B / 32B & --- & --- & ${<}10^{-5}$ & fail (format) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Deviations from the frozen protocols}
+\label{app:deviations}
+
+\paragraph{Study 1.}
+\begin{itemize}
+\item A first run in bfloat16 with an earlier scorer was discarded before interpretation. It produced $P(\texttt{PASS})+P(\texttt{HOLD})>1$, because the two answers were scored in separately padded sequences. The corrected scorer and float32 were then used for all models.
+\item A cross-hardware rerun of 0.5B (L4 versus A100) matched to within $7\times10^{-5}$ log-odds, with no decision changed.
+\end{itemize}
+
+\paragraph{Study 2.}
+\begin{enumerate}
+\item \textbf{14B was run entirely in float32}, rather than in bf16 with a float32 subset. This was decided after the 7B precision check failed, before any 14B or 32B data were seen.
+\item \textbf{14B was scored in three history shards.} A first complete run was lost unseen when its upload credential expired. The shards were merged after checking that they agreed on model revision, stimulus hash and the calibrated difficulty range.
+\end{enumerate}
+
+
+\section{Precision check}
+\label{app:precision}
+The precision rule compared bfloat16 with float32 on 864 prompts at 7B and 14B. It failed on its per-item criterion, although the primary metrics moved by at most 0.04; in hindsight the criterion should have been relative to $|m|$, which exceeds 10 in large models. Under the frozen rule, 32B is exploratory and every slope is reported with and without it.
+
+
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & 7B & 14B & Rule \\
+\midrule
+95th percentile $|m_{\text{bf16}}-m_{\text{fp32}}|$ & 0.32 & 0.50 & $<0.2$ (fails) \\
+Difference in $\Srec$ / $\Fsig$ & 0.02 / 0.04 & 0.04 / 0.004 & $<0.15$ (passes) \\
+\bottomrule
+\end{tabular}
+\end{center}

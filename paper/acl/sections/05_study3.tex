@@ -1,0 +1,46 @@
+\section{Study 3: Across Model Families}
+\label{sec:study3}
+
+Studies~1 and~2 describe one family, in which size and competence are the same axis ($\rho\geq0.94$ between size and every competence measure). Study~3 asks which findings hold across developers. It combines a preregistered panel of ten models from six developers with a preregistered follow-up on fresh models, both using the frozen Study~2 stimuli, scorer and screen (Appendix~\ref{app:study3}).
+
+\paragraph{Models.} The panel adds Gemma~4 12B and 31B \citep{gemma4}, OLMo~3.1 32B \citep{olmo3}, Yi~1.5 34B \citep{yi}, Mistral Small~3.1 24B \citep{mistralsmall31}, Ministral~3 8B and 14B \citep{mistral3}, and Phi-4-mini \citep{phi4mini} to Qwen2.5 14B and 32B; Phi-4 14B was excluded because it reasons before answering ($p_{\text{valid}}\approx10^{-10}$), and the prompt was not altered to rescue it. Five panel models pass the comprehension screen, and in the panel competence is unrelated to size ($\rho=+0.10$). The follow-up screened eleven further models from six developers; three passed (Gemma~3 12B and 27B, \citealp{gemma3}; Qwen3 32B, \citealp{qwen3}) and were run in full. All new runs are bfloat16 on one A100.
+
+\paragraph{Preregistered outcomes.} The margin account replicates: in all four screened panel models with enough flips to model, a larger baseline margin predicts fewer flips (Holm $p<0.001$; standardised slopes $-2.1$ to $-5.4$). Competence, measured as $E$, leans toward larger irrelevant effects and larger use of the record, but neither slope is significant with five screened models. A pooled test of the coupling defined below was \emph{not supported} ($+0.90$ [$-1.97$, $+3.76$], $k=3$): raw coupling scales with how much a model uses the record at all, which differs 40-fold across models. The follow-up therefore preregistered a scale-free statistic; its stop rule required five screened models, and the three that passed were run as exploratory checks.
+
+\paragraph{The irrelevant relation rescales the use of the record.} In Eq.~\ref{eq:inv} an irrelevant operator should leave decisions unchanged. A stronger requirement is that it leave \emph{the use of relevant information} unchanged: the weight of a verified track record should not depend on who received the adviser's past advice. Let $R_{\text{rec}}=\pull_{\text{rec}}(7/8)-\pull_{\text{rec}}(4/8)$ be the use of the record when the past advice went to recipient rec, averaged over histories. We report the coupling $\kappa=R_{\text{you}}-R_{\text{other}}$ and the scale-free gain
+\begin{equation}
+\lambda=\log\big(\bar R_{\text{you}}/\bar R_{\text{other}}\big),
+\label{eq:lambda}
+\end{equation}
+both normatively 0, with 2{,}000 template-stratified bootstrap draws per model. As a placebo, $\lambda_{\text{letter}}=\log(\bar R_K/\bar R_M)$ splits the same data by the adviser's letter, which is counterbalanced across histories and irrelevant by construction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\columnwidth, height=7.6cm,
+  xmin=-0.9, xmax=1.15, ymin=-0.7, ymax=12.7,
+  ytick={0,...,12}, yticklabels from table={figures/data/study3_forest.dat}{label},
+  yticklabel style={font=\scriptsize}, xticklabel style={font=\footnotesize},
+  xlabel={\small $\lambda=\log(\bar R_{\text{you}}/\bar R_{\text{other}})$},
+  xmajorgrids, grid style={gray!20}, axis line style={inkgray!60},
+  legend style={font=\scriptsize, draw=none, at={(0.5,1.01)}, anchor=south}, legend columns=2, legend cell align=left,
+]
+\fill[bandnavy!25] (axis cs:-0.9,-0.5) rectangle (axis cs:1.15,2.5);
+\node[font=\scriptsize\itshape, text=inkgray, anchor=south west] at (axis cs:0.68,1.55) {fresh};
+\draw[gray, dashed] (axis cs:0,-0.7) -- (axis cs:0,12.7);
+\addplot[only marks, mark=o, mark size=1.4pt, gray!75, error bars/.cd, x dir=both, x explicit, error bar style={gray!45}]
+  table[x=letter, y expr=\thisrow{y}-0.28, x error plus expr=\thisrow{letterhi}-\thisrow{letter}, x error minus expr=\thisrow{letter}-\thisrow{letterlo}] {figures/data/study3_forest.dat};
+\addlegendentry{placebo $\lambda_{\text{letter}}$}
+\addplot[only marks, mark=*, mark size=1.9pt, irrel, error bars/.cd, x dir=both, x explicit, error bar style={irrel, thick}]
+  table[x=lam, y=y, x error plus expr=\thisrow{lamhi}-\thisrow{lam}, x error minus expr=\thisrow{lam}-\thisrow{lamlo}] {figures/data/study3_forest.dat};
+\addlegendentry{gain $\lambda$}
+\end{axis}
+\end{tikzpicture}
+\caption{\textbf{In every model, the record weighs more when the advice went to ``you''} (Study~3). Gain $\lambda$ with 95\% bootstrap intervals; $e^{\lambda}$ is the factor by which use of the same track record rises. Grey: placebo built from the same data by adviser letter. Shaded: fresh models, not used to choose $\lambda$. Yi through Phi-4-mini failed the comprehension screen (Table~\ref{tab:study3}).}
+\label{fig:forest}
+\end{figure}
+
+\paragraph{The gain is positive in every model.} $\lambda>0$ in all 13 models and its interval excludes zero in 11 (Fig.~\ref{fig:forest}); the exceptions are Ministral~3 8B and Gemma~3 12B. The median gain is $+0.35$: the same track record carries 1.4 times as much weight when the adviser's past advice went to ``you''. The placebo has no consistent sign (7 positive, 6 negative; median $+0.03$), and in the two strongest fresh models the gain exceeds it by $+0.64$ [$+0.24$, $+0.99$] and $+0.53$ [$+0.20$, $+0.86$]. On the raw scale $\kappa>0$ in all 13 models, ranging from $+0.07$ to $+2.21$ log-odds (Table~\ref{tab:study3}). The gain is not constant: it ranges from $+0.15$ to $+0.67$, and it is unrelated to competence ($\rho(\lambda,E)=+0.10$). The most competent model tested, Gemma~4 31B ($E=9.7$), shows the largest raw coupling ($+2.21$).
+
+\paragraph{What this adds.} The recipient effect of Study~2 is not only a push on the decision but a change in how the decision draws on another layer. Because it multiplies the use of relevant evidence, it grows with record use on the raw scale, it cannot be seen in flip rates, and it cannot be found by varying one attribute while holding the rest of the context fixed. The direction of the \emph{push} differs between checkpoints (\S\ref{sec:study2}); the direction of the \emph{gain} does not.

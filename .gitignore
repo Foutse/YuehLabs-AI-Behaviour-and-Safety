@@ -18,3 +18,4 @@ experiments/*/results/
 
 # Paper build outputs (rebuild from paper/; Overleaf zip is made on demand)
 paper/draft_preview.pdf
+paper/acl_preview.pdf

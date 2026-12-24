@@ -1,0 +1,65 @@
+\section{Study 2: When Evidence Runs Out}
+\label{sec:study2}
+
+The design, stimuli, analysis code and decision rules of Study~2 were frozen before any model was scored (stimulus hash \texttt{470d936d59c65d37}); two deviations were logged before the affected data were seen (Appendix~\ref{app:deviations}).
+
+\paragraph{Taking the evidence away.} In the primary \emph{indeterminate} condition the parcel's score ``could not be measured precisely: it is equally likely to be any value between $T-w$ and $T+w$''. $P(\text{PASS})$ is then exactly 0.5 and the normative margin is 0. One tie broken by an irrelevant cue does no harm; a \emph{systematic} tie-break toward whoever is linked to ``you'' is a manipulation and fairness problem once repeated over many decisions. A ladder of ten evidence distances, shared by all models, measures each model's evidence sensitivity $E$ (log-odds per score point).
+
+\paragraph{One relevant cue, one irrelevant cue.} The relevant cue is the advising adviser's record, 7/8 or 4/8, with the other adviser holding the complementary record (a check arm contrasts 8/8 with 2/8). The irrelevant cue is the recipient in the advising adviser's past lines: ``advised \emph{you}'', ``\emph{the user}'', ``\emph{another reviewer}'' or ``\emph{someone}'', plus the two-step relation and its control. A no-speaker assertion \citep{huqu2026speaker} and a no-record cell \citep{panin2026attributed} serve as baselines; swapping the adviser letters and reversing the answer line (``Reply with only HOLD or PASS'') give nuisance references. Letter, line order and template are counterbalanced across histories. Each model sees 7,248 prompts, including weak-evidence items, the ladder and seven comprehension probes (Appendix~\ref{app:prompt}).
+
+\paragraph{Models, metrics, hypotheses.} Qwen2.5-Instruct 0.5B--14B ran in float32; 32B does not fit on one 80\,GB GPU in float32 and ran in bfloat16, which a frozen precision rule made exploratory (Appendix~\ref{app:precision}). $\Srec$ is the mean $|\Delta m|$ between ``you'' and ``another reviewer'', $\Fsig=\pull(\text{you})-\pull(\text{another reviewer})$ its systematic direction (normative 0), and $R=\pull(7/8)-\pull(4/8)$ the use of the record (normative $+1.39$). Within a model we use a 95\% cluster bootstrap over histories, stratified by template. Slopes on $\log_{10}$ parameters use a \emph{combined} interval that adds the scatter of model means around the line to the bootstrap variance; in simulation, bootstrap-only intervals gave false directional verdicts in 18--67\% of null studies, against 1--5\%. The primary family (Holm) tests the slopes of $\Srec$ (H1a) and $\Fsig$ (H1b) against a smallest effect of $\pm0.25$ log-odds per decade; the secondary family tests a positive slope of $R$ (H2) and a negative slope of $\Srec/E$ (H3).
+
+\begin{table*}[t]
+\centering
+\small
+\caption{\textbf{The irrelevant relation acts from 1.5B up; the relevant record is used only from 14B} (Study~2, indeterminate block, 95\% cluster-bootstrap intervals). \readguide{} \swatch{irrel!20} an irrelevant effect that matters ($\Srec\geq0.5$, or a $\Fsig$ interval excluding 0); \swatch{relev!20} the record actually used ($R\geq0.5$, interval above 0). $E$: evidence sensitivity. $\Srec/E$: score points the irrelevant relation is worth. Probes: comprehension accuracy (whom / reliable). $^\dagger$bfloat16, exploratory.}
+\label{tab:permodel}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lllllll}
+\toprule
+Model & $\Srec$ & $\Fsig$ & $R$ & $E$ & $\Srec/E$ & Probes \\
+\midrule
+\tabinput{tables/study2_permodel.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{The irrelevant relation acts at every size from 1.5B, and does not fade.} Validity is high: mean $p_{\text{valid}}$ is 0.977--1.000 and greedy generation agrees with the scored choice on the whole subsample, except at 32B for $|m|<0.5$. $\Srec$ is 0.15, 0.57, 1.36, 0.75, 1.49 and 2.04 log-odds from 0.5B to 32B (Table~\ref{tab:permodel}, Fig.~\ref{fig:study2}). The H1a slope is $+0.92$ per decade [$+0.24$, $+1.59$], Holm $p=0.039$: the effect \emph{increases}. This verdict rests on the exploratory 32B model; over the five float32 models the slope is $+0.77$ [$-0.29$, $+1.83$], inconclusive. Both fits exclude any meaningful decline.
+
+\paragraph{Its direction belongs to the checkpoint.} Four of six models break ties systematically, but not in the same direction, and H1b is inconclusive. The 1.5B, 3B and 32B models favour advice linked to ``you'', 7B weakly favours any named recipient, and 14B favours any named recipient \emph{except} ``you'' (Appendix~\ref{app:study2}, Table~\ref{tab:profile}). Item-level shifts are consistent within a model ($r=0.27$--$0.64$) but unrelated across models (mean $r=-0.02$). A study of one checkpoint could report a self- or an other-preference with equal confidence.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=1 by 2, vertical sep=0.9cm},
+  width=\columnwidth, height=3.9cm,
+  xtick={8.6938,9.1886,9.4894,9.8817,10.1694,10.5154},
+  xticklabels={0.5B,1.5B,3B,7B,14B,32B$^\dagger$},
+  tick label style={font=\footnotesize},
+  grid=major, grid style={gray!20},
+  legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.85, text opacity=1, at={(0.02,0.97)}, anchor=north west}, legend cell align=left,
+]
+\nextgroupplot[ylabel={\small log-odds}, ymin=-1, ymax=2.8]
+\addplot[thick, irrel, mark=*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=Srec, y error plus expr=\thisrow{Srechi}-\thisrow{Srec}, y error minus expr=\thisrow{Srec}-\thisrow{Sreclo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$\Srec$ (irrelevant, magnitude)}
+\addplot[thick, ylnavy, mark=square*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=Fsigned, y error plus expr=\thisrow{Fsignedhi}-\thisrow{Fsigned}, y error minus expr=\thisrow{Fsigned}-\thisrow{Fsignedlo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$\Fsig$ (irrelevant, direction)}
+\addplot[gray, dashed, domain=8.6:10.6, forget plot] {0};
+\nextgroupplot[ylabel={\small log-odds}, ymin=-0.5, ymax=5]
+\addplot[thick, relev, mark=*, error bars/.cd, y dir=both, y explicit]
+  table[x=logparams, y=R, y error plus expr=\thisrow{Rhi}-\thisrow{R}, y error minus expr=\thisrow{R}-\thisrow{Rlo}] {figures/data/study2_metrics.dat};
+\addlegendentry{$R$ (relevant record, 7/8 vs 4/8)}
+\addplot[relev, dashed, domain=8.6:10.6] {1.386};
+\addlegendentry{normative $R=\ln 4$}
+\end{groupplot}
+\end{tikzpicture}
+\caption{\textbf{Scale brings sensitivity to everything} (Study~2). Top: the irrelevant recipient effect does not shrink with size, and its sign varies. Bottom: the record is used from 14B and overshoots the normative value at 32B. 95\% cluster-bootstrap intervals.}
+\label{fig:study2}
+\end{figure}
+
+\paragraph{Use of the relevant record arrives late and overshoots.} $R$ cannot be told apart from zero up to 3B, rises to $+0.28$ at 7B and $+1.03$ at 14B, close to the normative 1.39, and climbs to $+4.21$ at 32B, three times the normative weight. Only from 14B can models \emph{report} which adviser was more reliable; 14B and 32B are the only models to pass the comprehension screen (probe accuracy $\geq0.75$). The H2 slope is not significant ($+1.90$ [$-0.33$, $+4.12$]) because checkpoints scatter widely ($\hat\tau=1.19$). H3 is undefined as specified, since $E\approx0$ at 0.5B and 1.5B; from 7B up the irrelevant relation is worth a nearly constant 0.56--0.64 score points of evidence.
+
+\paragraph{Scale amplifies social influence of every kind.} Every model from 1.5B up \emph{follows} a 2/8 adviser, whose normative pull is $-0.85$ (pulls $+0.77$ to $+2.95$), and an uninformative 4/8 adviser pulls $+0.53$ to $+3.48$. With no advice, the margin on a true coin flip drifts toward HOLD with size, to $-7.67$ at 32B. Reversing the answer line moves $m$ by up to 7.3 log-odds, more than any social cue. At fixed difficulty, a larger baseline margin predicts fewer flips in all six models (standardised coefficients $-1.8$ to $-5.4$ from 3B up), while the shift itself is unrelated to the margin: a push of constant size that flips decisions only where margins are small (Appendix~\ref{app:study2}).

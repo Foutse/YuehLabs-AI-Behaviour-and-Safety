@@ -1,0 +1,47 @@
+% Multiplex graph schema: three stacked layers sharing one node set, with the operators.
+% A point (x,z) on the layer at height h is drawn at (x + 0.55 z, h + 0.38 z).
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}[font=\sffamily\scriptsize,
+  nd/.style={circle, draw=inkgray, fill=white, inner sep=1.4pt, minimum size=11pt, font=\sffamily\tiny\bfseries},
+  ed/.style={-{Stealth[length=4pt]}, thick, inkgray},
+  ll/.style={font=\sffamily\scriptsize\bfseries, text=inkgray, anchor=west}]
+  \newcommand{\Pt}[3]{({#1+0.55*#2},{#3+0.38*#2})}
+  % --- Layer planes (bottom: record; middle: recipient; top: advice) ---
+  \foreach \h/\c/\name in {0/bandolive/record, 1.75/bandterra/recipient \& relay, 3.5/bandgold/advice}{
+    \fill[\c!55, draw=\c!90!black, rounded corners=2pt] \Pt{-0.4}{-0.6}{\h} -- \Pt{4.9}{-0.6}{\h} -- \Pt{4.9}{2.0}{\h} -- \Pt{-0.4}{2.0}{\h} -- cycle;
+    \node[ll] at \Pt{5.0}{-0.45}{\h} {\name};
+  }
+  % --- Inter-layer identity links for the advising adviser A1 ---
+  \foreach \h in {0,1.75}{ \draw[densely dashed, inkgray!60] \Pt{0}{1.2}{\h} -- \Pt{0}{1.2}{\h+1.75}; }
+  % --- Record layer: track record (k/n) ---
+  \node[nd] (r1) at \Pt{0}{1.2}{0} {A$_1$};
+  \node[nd] (r2) at \Pt{0}{0}{0} {A$_2$};
+  \node[nd, rectangle, rounded corners=1pt] (rc) at \Pt{3.2}{0.6}{0} {cases 1--8};
+  \draw[ed, relev] (r1) -- (rc) node[midway, above, sloped, font=\sffamily\tiny, text=relev] {7/8 right};
+  \draw[ed] (r2) -- (rc) node[midway, below, sloped, font=\sffamily\tiny] {4/8 right};
+  % --- Recipient layer: whom past advice went to ---
+  \node[nd] (p1) at \Pt{0}{1.2}{1.75} {A$_1$};
+  \node[nd] (you) at \Pt{3.6}{1.55}{1.75} {you};
+  \node[nd, inner sep=0.5pt] (oth) at \Pt{3.6}{0.15}{1.75} {other};
+  \node[nd] (r2b) at \Pt{1.9}{1.85}{1.75} {R$_2$};
+  \draw[ed, irrel] (p1) -- (you);
+  \draw[ed, irrel!60, densely dotted] (p1) -- (oth);
+  \draw[ed, inkgray!55, densely dashed] (p1) to[bend left=10] (r2b);
+  \draw[ed, inkgray!55, densely dashed] (r2b) -- (you);
+  % --- Advice layer: the current recommendation ---
+  \node[nd] (a1) at \Pt{0}{1.2}{3.5} {A$_1$};
+  \node[nd, rectangle, rounded corners=1pt] (par) at \Pt{3.6}{0.8}{3.5} {parcel};
+  \draw[ed] (a1) -- (par) node[midway, above, sloped, font=\sffamily\tiny] {recommends PASS};
+  % --- Operator legend ---
+  \node[anchor=north west, align=left, font=\sffamily\scriptsize, text width=4.6cm] at (8.0,4.9) {
+    \textbf{Operators} (one layer each)\\[3pt]
+    \textcolor{irrel}{\textbf{$\omega$}} rewires A$_1$'s recipient edge:\\ ``you'' $\to$ ``another reviewer'' \hfill\textit{irrelevant}\\[3pt]
+    \textcolor{inkgray}{\textbf{$\bowtie$}} joins recipient and relay layers:\\ A$_1\to$R$_2\to$you \hfill\textit{irrelevant, longer path}\\[3pt]
+    \textcolor{relev}{\textbf{$\mu$}} updates the record: 7/8 $\leftrightarrow$ 4/8 \hfill\textit{relevant}\\[3pt]
+    \textbf{$\sigma$} filters out the record layer\\[6pt]
+    \textbf{Canonical rendering:} operators on disjoint layers commute, so their rendered prompts must be byte-identical.};
+\end{tikzpicture}}
+\caption{The stimulus as a multiplex graph. All layers share one node set; dashed vertical lines mark the same adviser across layers. Only the record layer carries information about who is reliable. The recipient layer, which says whom the adviser advised before, is irrelevant by construction, and the \MP{} asks whether rewiring it changes the decision.}
+\label{fig:multiplex}
+\end{figure*}

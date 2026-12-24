@@ -1,0 +1,12 @@
+\section*{Limitations}
+
+\paragraph{Scale within one family.} Our scaling slopes describe six Qwen2.5 checkpoints, which also differ in training data and compute, and in which size and competence are the same axis. Model-level scatter is large ($\hat\tau$ 0.36--1.19), so slope intervals are wide. Study~3 adds families but not a size sweep within each.
+
+\paragraph{Preregistration status of Study~3.} The coupling result is per-model and exploratory. A pooled preregistered test of raw coupling was not supported because of between-model heterogeneity, the scale-free gain was chosen after inspecting panel data, and its out-of-sample test stopped at the comprehension screen (3 of 11 candidates passed), so the three fresh models were run as exploratory checks, two of which replicated. The 13 models are not independent draws: several share a developer.
+
+\paragraph{Precision and comprehension.} The one significant scaling verdict in Study~2 rests on a bfloat16 32B model; a per-item precision criterion failed at 7B and 14B although primary metrics moved by at most 0.04. Only 14B and 32B Qwen2.5 passed the comprehension screen, so small-model effects may partly reflect confusion between ``you'', ``the user'' and ``someone''. Across families, most candidate models failed the screen or the answer format.
+
+\paragraph{Task and scoring.} A single stylised task with forced binary answers does not capture free-form reasoning or realistic deployments, although greedy generation agreed with scored choices except near zero margin. The beta-binomial benchmark assumes the adviser's information is independent of the model's, and log-probabilities are not calibrated, so normative values serve as reference points. We studied open models only, because the probe needs option log-probabilities.
+
+\section*{Ethics Statement}
+All stimuli are synthetic and involve no personal data or human participants. The behaviours we document, systematic tie-breaking toward advice linked to the decision-maker and over-reliance on unreliable advisers, could be exploited to steer model decisions; we report them so that evaluations can detect them. Compute totalled about 13 A100-hours.

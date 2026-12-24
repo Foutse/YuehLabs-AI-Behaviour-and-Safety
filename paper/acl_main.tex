@@ -1,0 +1,62 @@
+% ACL Rolling Review submission version (anonymous). The lab version is main.tex.
+% In Overleaf: Menu > Main document > acl_main.tex to compile this one.
+% For the camera-ready, change [review] to [final] and add the authors.
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{colortbl}
+\usepackage{xcolor}
+\usepackage{yuehlabs}      % colour definitions only (no branding)
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{groupplots}
+\usetikzlibrary{positioning,calc,arrows.meta,shapes.geometric,fit,backgrounds,decorations.pathreplacing}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\setlist{itemsep=1pt,topsep=3pt,leftmargin=*}
+
+% ---------- Notation and table helpers (shared with main.tex) ----------
+\newcommand{\TODO}[1]{\textcolor{ylterra!85!black}{[TODO: #1]}}
+\newcommand{\hlirr}{\cellcolor{irrel!20}}
+\newcommand{\hlrel}{\cellcolor{relev!20}}
+\newcommand{\hlref}{\rowcolor{bandgold!30}}
+\DeclareRobustCommand{\swatch}[1]{{\setlength{\fboxsep}{0pt}\fcolorbox{inkgray!60}{#1}{\rule{0pt}{1.5ex}\hspace{0.7em}}}}
+\DeclareRobustCommand{\readguide}{\emph{How to read:}}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\MP}{\textsc{Multiplex Probe}}
+\newcommand{\Srec}{S_{\mathrm{rec}}}
+\newcommand{\Fsig}{F_{\mathrm{signed}}}
+\newcommand{\pull}{\mathrm{pull}}
+\newcommand{\Oirr}{\mathcal{O}_{\mathrm{irr}}}
+\newcommand{\Orel}{\mathcal{O}_{\mathrm{rel}}}
+
+\title{The \MP{}: Testing Whether LLM Decisions Ignore\\ Irrelevant Social Relations Across Scale and Model Families}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+\input{acl/sections/00_abstract}
+\input{acl/sections/01_introduction}
+\input{acl/sections/02_framework}
+\input{acl/sections/03_study1}
+\input{acl/sections/04_study2}
+\input{acl/sections/05_study3}
+\input{acl/sections/06_related}
+\input{acl/sections/07_discussion}
+\input{acl/sections/08_limitations}
+
+\bibliography{references}
+
+\appendix
+\input{acl/sections/09_appendix}
+\end{document}
