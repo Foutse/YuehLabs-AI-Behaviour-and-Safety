@@ -1,7 +1,10 @@
-\section{Study 2: when evidence runs out}
+\section{Study 2 (RQ2): when evidence runs out}
 \label{sec:study2}
 
-\subsection{Design}
+\subsection{Motivation}
+Study~1 leaves an open question: does the irrelevant push still act in larger models, or does it simply stop showing? To find out, we remove the evidence that hides it. When the evidence cannot decide, every tie-break comes from the context, and the push is visible in full. Real advice is most useful in exactly this situation, so this is also where invariance matters most.
+
+\subsection{Approach}
 
 The design, stimuli, analysis code and decision rules were frozen before any model was scored; the frozen stimulus set has hash \texttt{470d936d59c65d37}, and two deviations were logged before the affected data were seen (Appendix~\ref{app:deviations}). \TODO{OSF registration or repository commit link as timestamp evidence.} Fig.~\ref{fig:design} summarises the design.
 
@@ -115,13 +118,9 @@ Hypothesis & Slope [95\% CI] & $\hat\tau$ & $p_{\text{Holm}}$ & Verdict & Slope 
 \label{fig:study2}
 \end{figure}
 
-\begin{takeaway}
-Remove the decisive evidence and the irrelevant relation reappears in every model from 1.5B to 32B, with no sign of fading and a direction that changes from one checkpoint to the next. Scale does bring use of the relevant track record, but only from 14B, and at 32B it overshoots the normative weight threefold.
-\end{takeaway}
-
 \subsection{Exploratory results}
 
-Table~\ref{tab:explo} collects the exploratory measures. Four patterns stand out. The last three paragraphs of this section report analyses added after the literature review; the last also adds three checkpoints from newer families.
+Table~\ref{tab:explo} collects the exploratory measures. Four patterns stand out. The last two paragraphs of this section report analyses added after the literature review, on the same data.
 
 \begin{table}[t]
 \centering
@@ -154,8 +153,8 @@ Table~\ref{tab:explo} collects the exploratory measures. Four patterns stand out
 
 \paragraph{Which items move belongs to the checkpoint.} The signed shift an item receives from the irrelevant recipient is consistent within a model (correlation $0.27$--$0.64$ between the 7/8 and 4/8 versions of the same item) but almost unrelated across models (mean $r=-0.02$; $+0.09$ between neighbouring sizes). The 1.5B and 14B models even move items in opposite patterns ($r=-0.45$).
 
-\paragraph{Out of sample, the irrelevant recipient rescales the use of the record.} Normatively, the weight of a track record should not depend on who received the advice: $R$ should be the same for every recipient. In the screened models it is not. With $\lambda=\log(\bar R_{\text{you}}/\bar R_{\text{other}})$, the ratio of the record's use when advice went to ``you'' rather than to ``another reviewer'', $\lambda=+0.50$ at 14B and $+0.34$ at 32B. Because we chose this statistic after inspecting these and other pilot data, we checked it on three checkpoints that played no part in choosing it and that passed the same comprehension screen: Gemma~3 12B and 27B \citep{gemma3} and Qwen3 32B \citep{qwen3}, run in bfloat16 with the same stimuli, scorer and analysis code. In Gemma~3 27B and Qwen3 32B, $\lambda=+0.67$ [$+0.54$, $+0.84$] and $+0.62$ [$+0.45$, $+0.80$]: the record weighs almost twice as much when the advice went to ``you''. A placebo that splits the same data by the adviser's letter label gives $+0.03$ and $+0.09$, and the excess over it ($+0.64$ and $+0.53$) has an interval above zero in both models. The effect is graded: ``the user'' also raises the record's weight ($+0.54$ and $+0.42$), but less than ``you'' does. In Gemma~3 12B, the weakest of the three on the evidence ladder, $\lambda=+0.15$ [$-0.15$, $+0.39$] cannot be told apart from zero, and the adviser's position in the list matters more ($-0.96$). The gain is not a constant: across the five screened checkpoints it ranges from $+0.15$ to $+0.67$. These runs are exploratory. A frozen follow-up required at least five screened models, and only three of eleven candidates passed the screen (Appendix~\ref{app:deviations}). In \MP{} terms, an operator on an irrelevant layer does more than shift the decision: it changes how much the decision draws on a relevant layer.
-
-\begin{takeaway}
-Scaling up within this family amplifies social influence of every kind: following of worse-than-chance advisers, confident defaults on true ties, and sensitivity to answer formatting. Only at 32B does a track record make advice more persuasive than a bare assertion.
-\end{takeaway}
+\begin{rqsummary}{2}
+\finding{Without decisive evidence, the ``advised you'' relation moves decisions at every size from 1.5B to 32B, and its magnitude does not shrink with scale (slope $+0.92$ log-odds per decade; inconclusive without the reduced-precision 32B model, and never a decline).}
+\finding{Its direction belongs to the checkpoint, not to the family: self-favouring at 1.5B, 3B and 32B, other-favouring at 14B.}
+\finding{Relevant advice is not weighed as it should be: the track record is ignored up to 3B, used about right at 14B and overweighted threefold at 32B, and every model from 1.5B up follows an adviser who is right 2 times in 8.}
+\end{rqsummary}

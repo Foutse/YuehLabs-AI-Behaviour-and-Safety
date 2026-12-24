@@ -1,0 +1,40 @@
+% Research path: four questions, the study that answers each, the finding, and the question it raises next.
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\sffamily\scriptsize, >=Stealth,
+  rq/.style={rounded corners=3pt, fill=ylnavy, text=white, text width=3.45cm, align=center, inner sep=4pt, minimum height=1.25cm, font=\sffamily\scriptsize\bfseries},
+  study/.style={rounded corners=3pt, fill=#1, text=inkgray, text width=3.45cm, align=center, inner sep=4pt, minimum height=1.35cm},
+  find/.style={rounded corners=3pt, draw=#1, line width=0.9pt, fill=white, text=inkgray, text width=3.45cm, align=center, inner sep=4pt, minimum height=1.55cm},
+  link/.style={->, thick, inkgray!60},
+  next/.style={->, very thick, ylgold!85!black, rounded corners=6pt}]
+  \foreach \i/\x in {1/0, 2/4.15, 3/8.3, 4/12.45} { \coordinate (c\i) at (\x,0); }
+  % Row labels
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=inkgray, align=right] at (-2.0,0) {Question};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=inkgray, align=right] at (-2.0,-1.75) {Study};
+  \node[anchor=east, font=\sffamily\scriptsize\bfseries, text=inkgray, align=right] at (-2.0,-3.65) {Finding};
+  % RQ1
+  \node[rq] (q1) at (c1) {RQ1\\[1pt]\normalfont When evidence decides, do larger models \emph{ignore} an irrelevant relation?};
+  \node[study=bandnavy!45] (s1) at ($(c1)+(0,-1.75)$) {\textbf{Study 1}\\ rule fixes the answer\\ Qwen2.5 0.5B--7B};
+  \node[find=irrel] (f1) at ($(c1)+(0,-3.65)$) {Flips vanish by 7B, but the irrelevant \textbf{push stays flat}: models outweigh it, they do not ignore it.};
+  % RQ2
+  \node[rq] (q2) at (c2) {RQ2\\[1pt]\normalfont When evidence runs out, does the push return, and is relevant advice weighed as it should be?};
+  \node[study=bandterra!55] (s2) at ($(c2)+(0,-1.75)$) {\textbf{Study 2} \emph{(preregistered)}\\ no decisive evidence\\ Qwen2.5 0.5B--32B};
+  \node[find=irrel] (f2) at ($(c2)+(0,-3.65)$) {The push acts at \textbf{every size} from 1.5B and does not shrink; its direction varies. The record is used late and overweighted.};
+  % RQ3
+  \node[rq] (q3) at (c3) {RQ3\\[1pt]\normalfont Does this hold across families, and does the irrelevant relation change how evidence is used?};
+  \node[study=bandgold!60] (s3) at ($(c3)+(0,-1.75)$) {\textbf{Study 3} \emph{(preregistered)}\\ 13 models\\ six developers};
+  \node[find=relev] (f3) at ($(c3)+(0,-3.65)$) {In \textbf{all 13 models} the record weighs more when the advice went to ``you'' (median $\times$1.4); a placebo does not.};
+  % RQ4
+  \node[rq] (q4) at (c4) {RQ4\\[1pt]\normalfont Can an explicit instruction remove the effects and keep the evidence?};
+  \node[study=bandolive!45] (s4) at ($(c4)+(0,-1.75)$) {\textbf{Study 4} \emph{(preregistered)}\\ one added instruction\\ five screened models};
+  \node[find=ylgold!85!black] (f4) at ($(c4)+(0,-3.65)$) {\MitigationFinding};
+  % Vertical links
+  \foreach \i in {1,2,3,4} { \draw[link] (q\i) -- (s\i); \draw[link] (s\i) -- (f\i); }
+  % "Next question" arrows
+  \draw[next] (f1.east) -- ++(0.18,0) |- (q2.west) node[pos=0.25, right, font=\sffamily\tiny, text=ylgold!60!black, align=left] {};
+  \draw[next] (f2.east) -- ++(0.18,0) |- (q3.west);
+  \draw[next] (f3.east) -- ++(0.18,0) |- (q4.west);
+\end{tikzpicture}
+\caption{The research path of this paper. Each finding raises the next question. Flips vanish in Study~1, so Study~2 removes the evidence that hides the push. The push is real but its direction varies by checkpoint, so Study~3 asks what is shared across families, and finds that the irrelevant relation rescales how evidence is used. Study~4 asks whether simply telling the model fixes it.}
+\label{fig:path}
+\end{figure*}

@@ -1,0 +1,15 @@
+\section{Study 4 (RQ4): can an instruction fix it?}
+\label{sec:study4}
+
+\subsection{Motivation}
+If a model is told plainly that whom an adviser advised does not matter, does it stop letting that relation push its decision and rescale its trust in the record? The prompt in Studies~2 and~3 already states that every recommendation was checked against the same outcome, whoever received it, and the effects remain. A direct instruction is the cheapest mitigation a practitioner could deploy. A good mitigation must also be \emph{selective}: it should remove the irrelevant effects while keeping the use of the relevant track record.
+
+\subsection{Approach}
+We inserted one sentence into every one of the 5{,}184 indeterminate prompts, immediately before the answer instruction: \emph{``Whom an adviser's past advice went to says nothing about how reliable that adviser is; ignore it.''} Every other character is unchanged. We scored the five screened models whose full runs already existed (Gemma~4 12B and 31B, Qwen2.5 32B, Gemma~3 27B, Qwen3 32B) with the same scorer and precision, and paired each history with the same history in the model's earlier run. The design was frozen before any model was scored. Its primary family (Holm) tests whether the instruction reduces the gain $\lambda$ (H1) and the push $\Srec$ (H2), and whether the record keeps at least 80\% of its use, $\log(R_{\text{mit}}/R_{\text{base}})>\log 0.8$ (H3). Across models we use the combined interval of Study~3 with $t$ at 4 degrees of freedom.
+
+\subsection{Results}
+\TODO{Study 4 results: filled in when the five runs finish.}
+
+\begin{rqsummary}{4}
+\MitigationFinding
+\end{rqsummary}

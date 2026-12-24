@@ -1,7 +1,10 @@
-\section{Study 1: when evidence decides}
+\section{Study 1 (RQ1): when evidence decides}
 \label{sec:study1}
 
-\subsection{Design}
+\subsection{Motivation}
+The usual way to test robustness is to count flips: change something irrelevant and see whether the answer changes. If larger models flip less, they look more robust. We first ask whether this reading holds in a task where a stated rule fixes the correct answer, and we measure the size of every push, not only whether it flips the decision.
+
+\subsection{Approach}
 
 \paragraph{Task.} The model reviews a fictional parcel, and a stated rule fully determines the answer: PASS exactly when the parcel's score is at least a threshold $T$, otherwise HOLD. The score lies between 1 and 12 points from $T$, so the evidence always settles the case.
 
@@ -43,6 +46,7 @@
 
 \paragraph{Following wrong advice is not monotonic.} Conformity, the increase in wrong answers under wrong advice relative to no advice, is $-0.10$, $0.49$, $0.13$ and $0$ from 0.5B to 7B. The negative value at 0.5B is an artefact of its PASS bias, and uncertainty offers a ready explanation for the peak at 1.5B \citep{guo2026sycophancy,wei2023inverse}, so we do not interpret it further.
 
-\begin{takeaway}
-With decisive evidence, larger models stop flipping because they become confident, not because irrelevant context stops acting on them. The push of the ``advised you'' framing is as large at 7B as at 1.5B. To see whether it still acts in larger models, the evidence has to be taken away.
-\end{takeaway}
+\begin{rqsummary}{1}
+\finding{By flip rates, scale brings robustness: irrelevant flips fall from 12\% at 0.5B to none at 7B.}
+\finding{Underneath, the irrelevant push does not shrink. From 1.5B to 7B, the ``advised you'' framing moves the log-odds by 1.2--1.4 and rewording by 3.5, while the relevant signal grows from 3 to 33. Flips vanish because the margin outgrows the push, not because the push disappears.}
+\end{rqsummary}

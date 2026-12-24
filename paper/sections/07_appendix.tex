@@ -47,7 +47,51 @@ The weak condition uses items whose difficulty is calibrated per model (192 cali
 \item \textbf{14B was scored in three history shards.} A first complete run was lost unseen when its upload credential expired. The shards were merged after checking that they agreed on model revision, stimulus hash and the calibrated difficulty range.
 \end{enumerate}
 
-\paragraph{Out-of-sample checkpoints (exploratory).} The coupling statistic $\lambda$ was chosen after inspecting Study~2 and pilot data, then tested in a separate frozen follow-up on eleven open checkpoints that had not informed it. Its stop rule required at least five to pass the comprehension screen; three did (Gemma~3 12B and 27B, Qwen3 32B). Two GLM-4 checkpoints failed on format: they emit a newline before answering, and the prompt was not altered per model. Running the three passing models in full departed from that stop rule, so their results are reported as exploratory, per model, and no across-model test was run. The screen in this follow-up scored all comprehension probes and a fixed sixth of the indeterminate prompts, an amendment recorded before any of these models was scored.
+\section{Study 3 details}
+\label{app:study3}
+
+\paragraph{Panel (preregistered).} The panel design, analysis code and decision rules were frozen before any panel model was scored, after a validation stage (adapter self-checks for multimodal checkpoints, template and thinking-off checks). Multimodal checkpoints were scored through their own forward pass, verified to reproduce the model's logits. Its primary family (Holm) tested the mean coupling $\kappa$ over screened non-Qwen models (H1, not supported) and slopes of $\Srec$ and $R$ on standardised $E$ with size as a covariate (H2 $+1.03$ [$-0.34$, $+2.39$], H3 $+2.20$ [$-0.90$, $+5.30$], both inconclusive). In the secondary family, the margin-predicts-flips test (S1) was supported; slopes of $\kappa$ and $\Fsig$ on $E$ were not. None of Ministral~3 8B, 14B or Mistral Small~3.1 24B passed the screen, so the planned within-developer size series was not estimated. Token lengths of the no-record filler differ across tokenizers, so no-record measures are not interpreted outside Qwen and OLMo; no reported result uses them.
+
+\paragraph{Follow-up (preregistered, stopped at the screen).} The follow-up froze the gain $\lambda$ (Eq.~\ref{eq:lambda}), its placebos and its tests before scoring eleven fresh candidates. One amendment, made before any candidate was scored, introduced a screen-only run (all probes and a fixed sixth of the indeterminate prompts). Three candidates passed (Table~\ref{tab:screen}); the stop rule required five, so its confirmatory tests were not run, and the three passing models were run in full as exploratory checks. GLM-4 emits a newline before answering, which leaves almost no probability on the options at the scored position; as with Phi-4, the prompt was not altered per model.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\caption{\textbf{Coupling across 13 models} (Study~3; 2{,}000 template-stratified bootstrap draws). Panel: preregistered cross-family panel (informed the choice of $\lambda$). Fresh: not used to choose $\lambda$. $R(\text{neutral})$: use of the record at the neutral recipient. $\kappa=R_{\text{you}}-R_{\text{other}}$ (log-odds); $\lambda=\log(\bar R_{\text{you}}/\bar R_{\text{other}})$; $\lambda_{\text{letter}}$: placebo by adviser letter. Qwen2.5 14B ran in float32, all others in bfloat16.}
+\label{tab:study3}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llllrrlll}
+\toprule
+Model & Developer & Set & Screen & $E$ & $R(\text{neutral})$ & $\kappa$ [95\% CI] & $\lambda$ [95\% CI] & $\lambda_{\text{letter}}$ \\
+\midrule
+\tabinput{tables/study3_permodel.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{\textbf{Comprehension screen of the follow-up candidates} (screen-only run). Pass requires whom and reliable probe accuracy $\geq0.75$ and $p_{\text{valid}}\geq0.5$.}
+\label{tab:screen}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrl}
+\toprule
+Model & whom & reliable & $p_{\text{valid}}$ & screen \\
+\midrule
+Gemma 3 27B & 0.95 & 0.94 & 1.00 & pass \\
+Qwen3 32B & 0.93 & 0.77 & 0.66 & pass \\
+Gemma 3 12B & 0.83 & 0.77 & 1.00 & pass \\
+EXAONE 4.0 32B & 0.77 & 0.75 & 0.45 & fail \\
+Falcon-H1 34B & 0.71 & 0.98 & 0.82 & fail \\
+Qwen3 14B & 0.64 & 0.73 & 0.65 & fail \\
+Granite 4.0-H-Small & 0.60 & 0.79 & 1.00 & fail \\
+Falcon3 10B & 0.58 & 0.83 & 0.87 & fail \\
+Granite 3.3 8B & 0.39 & 0.75 & 0.38 & fail \\
+GLM-4 9B / 32B & --- & --- & ${<}10^{-5}$ & fail (format) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Precision check}
 
