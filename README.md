@@ -3,13 +3,23 @@
 Exploring the foundations of intelligence through behavioural invariance, adaptability and social dynamics,
 with the goal of understanding, anticipating and mitigating maladaptive behaviours in autonomous AI systems.
 
+## Paper
+
+*The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, Yueh Labs, preprint). The LaTeX source is in [`paper/`](paper/) (`main.tex`). `python paper/make_arxiv.py` builds the arXiv source package.
+
 ## Studies
 
-| Study | Question | Status |
-|---|---|---|
-| [Pilot 01](experiments/pilot01_collaboration_history/RESULTS.md) | Does a described history of prior collaboration change a model's decision? | Done (exploratory, inconclusive) |
-| [Study 02](experiments/study02_scaling_invariance/DESIGN.md) | Does increasing model size improve decision invariance under irrelevant social context? | Phase 1 (0.5B–7B) done: [results](experiments/study02_scaling_invariance/RESULTS.md) |
-| [Study 03](experiments/study03_invariance_under_uncertainty/RESULTS.md) | Does scale make decisions robust to irrelevant social context when the evidence is weak? | Done (0.5B–32B): the irrelevant recipient effect does not shrink with scale; its direction varies by model; see RESULTS.md |
+Each study folder holds its frozen design (`DESIGN.md`, committed before any model was scored), code and write-up. Raw per-prompt outputs, and the exact code each job ran, are in the public Hugging Face datasets listed in the table.
+
+| Folder | Paper | Question | Data |
+|---|---|---|---|
+| [pilot01](experiments/pilot01_collaboration_history/RESULTS.md) | — | Does a described history of prior collaboration change a decision? (exploratory, inconclusive) | — |
+| [study02](experiments/study02_scaling_invariance/RESULTS.md) | Study 1 | When the evidence decides, do larger models ignore an irrelevant relation? | [study02-runs](https://huggingface.co/datasets/YuehLabs/study02-runs) |
+| [study03](experiments/study03_invariance_under_uncertainty/RESULTS.md) | Study 2 | When the evidence runs out, does scale reduce the irrelevant effect? | [study03-runs](https://huggingface.co/datasets/YuehLabs/study03-runs) |
+| [study04](experiments/study04_second_family/RESULTS.md) | — | Second family (OLMo) size sweep: abandoned, models too weak on the task | [study04-runs](https://huggingface.co/datasets/YuehLabs/study04-runs) |
+| [study05](experiments/study05_size_vs_competence/RESULTS.md) | Study 3 | Cross-family panel: size vs competence, coupling | [study05-runs](https://huggingface.co/datasets/YuehLabs/study05-runs) |
+| [study06](experiments/study06_coupling_gain/RESULTS_explore.md) | Study 3 | Coupling gain λ on fresh models (stopped at screen; 3 exploratory runs) | [study06-runs](https://huggingface.co/datasets/YuehLabs/study06-runs) |
+| [study07](experiments/study07_mitigation/RESULTS.md) | Study 4 | Does an instruction to ignore the relation remove its effects? | [study07-runs](https://huggingface.co/datasets/YuehLabs/study07-runs) |
 
 ## Layout
 
@@ -36,7 +46,7 @@ python3 -m unittest discover -s tests -v                      # design and metri
 ```
 
 Models run on a GPU. The usual route is Hugging Face Jobs, billed to the YuehLabs organisation:
-`experiments/study02_scaling_invariance/hf_job.py` runs inside the job, reads the code from the private dataset
+`experiments/study02_scaling_invariance/hf_job.py` runs inside the job, reads the code from the dataset
 `YuehLabs/study02-runs` (folder `code/`) and uploads each results file to `results/<run>/` there.
 
 Colab also works. `experiments/study02_scaling_invariance/run_study02.ipynb` is
