@@ -64,3 +64,20 @@ python experiments/study02_scaling_invariance/analyze.py experiments/study02_sca
 ```
 
 Smoke-test files (`--limit`) are incomplete: keep them out of `results/` or delete them before analysis.
+
+## Licence
+
+Code: [MIT](LICENSE). Stimuli, model outputs, designs, write-ups and paper text: [CC BY 4.0](LICENSE-DATA.md). The Yueh Labs logos are excluded from both licences.
+
+## Citation
+
+```bibtex
+@misc{yuehgoh2026multiplexprobe,
+  title  = {The Multiplex Probe: Testing Whether {LLM} Decisions Ignore Irrelevant Social Relations Across Scale and Model Families},
+  author = {Yuehgoh, Foutse},
+  year   = {2026},
+  note   = {Yueh Labs preprint},
+  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+}
+```
+
