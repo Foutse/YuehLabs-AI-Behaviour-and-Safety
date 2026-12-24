@@ -47,6 +47,8 @@ The weak condition uses items whose difficulty is calibrated per model (192 cali
 \item \textbf{14B was scored in three history shards.} A first complete run was lost unseen when its upload credential expired. The shards were merged after checking that they agreed on model revision, stimulus hash and the calibrated difficulty range.
 \end{enumerate}
 
+\paragraph{Out-of-sample checkpoints (exploratory).} The coupling statistic $\lambda$ was chosen after inspecting Study~2 and pilot data, then tested in a separate frozen follow-up on eleven open checkpoints that had not informed it. Its stop rule required at least five to pass the comprehension screen; three did (Gemma~3 12B and 27B, Qwen3 32B). Two GLM-4 checkpoints failed on format: they emit a newline before answering, and the prompt was not altered per model. Running the three passing models in full departed from that stop rule, so their results are reported as exploratory, per model, and no across-model test was run. The screen in this follow-up scored all comprehension probes and a fixed sixth of the indeterminate prompts, an amendment recorded before any of these models was scored.
+
 \section{Precision check}
 
 \begin{center}
