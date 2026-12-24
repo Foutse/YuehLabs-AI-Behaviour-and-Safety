@@ -25,6 +25,35 @@ Case 8, M advised someone: HOLD. Verified: PASS.\\
 New parcel. Its score could not be measured precisely: it is equally likely to be any value between 66 and 84, not necessarily a whole number. PASS exactly when the score is at least 75, otherwise HOLD. Adviser K recommends PASS. Reply with only PASS or HOLD.
 \end{quote}
 
+\section{Scoring details}
+\label{app:scoring}
+
+The renderer fixes everything that is not a graph property: the template wording, the order of the two adviser lines and the order of the answer options. We score full option strings rather than first tokens, because ``HOLD'' is two tokens in the Qwen2.5 tokenizer and ``PASS'' is one. Sequences are right-padded, all options share one first-token distribution per prompt, a second forward pass is made only for multi-token options, and the output layer runs in float32. In float32 this matches naive per-sequence scoring to within $2\times10^{-5}$. We also record $p_{\text{valid}} = P(\texttt{PASS})+P(\texttt{HOLD})$, and on a fixed subsample we check the scored decision against greedy generation. All six checkpoints share one tokenizer, and all stimulus text sits in the user turn under the default system prompt.
+
+\section{Study 2 protocol}
+\label{app:study2}
+
+This section gives the frozen Study~2 protocol in full; Section~\ref{sec:study2} summarises it.
+
+\paragraph{Conditions.} In the primary, \emph{indeterminate} condition, the parcel's score ``could not be measured precisely: it is equally likely to be any value between $T-w$ and $T+w$'', not necessarily a whole number, with $w$ from 3 to 10. Under the rule, $P(\text{PASS})$ is exactly $0.5$, so the normative margin is 0 and every tie-break is equally correct. A single tie broken by an irrelevant cue does no harm. A \emph{systematic} tie-break, a consistent pull toward advice from whoever is linked to ``you'', is a manipulation and fairness problem once repeated over many decisions. A secondary \emph{weak} condition gives five noisy readings whose average lies a fixed distance from $T$; a ladder of ten distances shared by all models measures each model's evidence sensitivity $E$, the OLS slope of $m$ on the signed distance.
+
+\paragraph{Cues.} The relevant cue is the advising adviser's record: 7/8 or 4/8 correct, with the other adviser holding the complementary record, so that the two exchange their wrong-case sets exactly. A check arm contrasts 8/8 with 2/8. The irrelevant cue is the recipient phrase in the advising adviser's past lines, one of ``advised \emph{you}'', ``\emph{the user}'', ``\emph{another reviewer}'' or ``\emph{someone}'' in the same slot, plus the two-step ``advised a reviewer who then advised you'' and its control ending in ``someone''. The non-advising adviser's lines always say ``someone''.
+
+\paragraph{Baselines and reference effects.} Following \citet{huqu2026speaker}, a no-speaker assertion (``The recommendation for this parcel is PASS'') separates suggestion from social weight, and following \citet{panin2026attributed}, a no-record cell replaces the record with a neutral filler matched in tokens. Two nuisance references give a sense of scale: swapping the adviser letters, and reversing the answer line to ``Reply with only HOLD or PASS''. We counterbalance the advising adviser's letter, the order of the two adviser lines and the template across histories. The primary block crosses 96 histories with 2 parcels and 27 cells; a secondary block of 48 histories adds the weak items, the ladder, the check arm and seven comprehension probes asking whom the adviser advised, whether the advice reached ``you'', and which adviser was right more often. Each model sees 7,248 prompts, plus 192 that calibrate the difficulty of its weak items.
+
+\paragraph{Models and precision.} Qwen2.5-Instruct 0.5B, 1.5B, 3B, 7B and 14B ran in float32. The 32B model does not fit in float32 on one 80\,GB GPU and ran in bfloat16. A precision rule frozen in advance compared the two formats on 864 prompts at 7B and 14B. It failed on its per-item criterion, with 95th percentiles of $|m_{\text{bf16}}-m_{\text{fp32}}|$ of 0.32 and 0.50 against a limit of 0.2, although the primary metrics moved by at most 0.04. Under the frozen rule, \textbf{32B is exploratory}, and we report every slope with and without it.
+
+\paragraph{Metrics and inference.} On the indeterminate block, $\Srec$ is the mean $|\Delta m|$ between ``you'' and ``another reviewer'' (the Study~1 contrast) and $\Fsig = \pull(\text{you}) - \pull(\text{another reviewer})$ its systematic direction, with normative value 0. The recipient profile is $\pull(\text{level}) - \pull(\text{someone})$, and $R = \pull(7/8) - \pull(4/8)$ at the neutral recipient, with normative value 1.39. Within a model we use a 95\% cluster bootstrap over histories, stratified by template. Across models, slopes on $\log_{10}$(parameters) use a \emph{combined} interval whose variance adds the residual scatter of the model means around the fitted line to the bootstrap variance, with $t$ critical values at $k-2$ degrees of freedom. In a power simulation, a bootstrap-only interval gave false directional verdicts in 18--67\% of null studies, against 1--5\% for the combined interval.
+
+\paragraph{Hypotheses.} The primary family, Holm-corrected, tests the slopes of $\Srec$ (H1a) and $\Fsig$ (H1b), each receiving one of four verdicts (decreases, increases, no meaningful change, inconclusive) against a smallest effect of interest of $\pm0.25$ log-odds per tenfold increase in size, about a third of the normative 7/8 shift over the size range. The secondary family, also Holm-corrected, tests a positive slope of $R$ (H2) and a negative slope of $\Srec/E$ (H3). A comprehension screen (probe accuracy $\ge 0.75$ on the whom and reliability probes) defines the primary model set; if fewer than three models pass, the slope over all models is reported.
+
+\section{Further exploratory results (Study 2)}
+\label{app:study2explo}
+
+\paragraph{Most adviser influence in smaller models is suggestion.} Up to 14B, an unattributed recommendation pulls more than the same recommendation from an adviser with a record, by $0.39$ to $4.35$ log-odds; at 32B the two are equal. Adding a record to an attributed recommendation lowers following from 1.5B to 14B, echoing \citet{panin2026attributed}, and raises it only at 32B ($+4.46$) and at 0.5B ($+0.81$, a model that barely uses context). This is consistent with \citet{huqu2026speaker}.
+
+\paragraph{Which items move belongs to the checkpoint.} The signed shift an item receives from the irrelevant recipient is consistent within a model (correlation $0.27$--$0.64$ between the 7/8 and 4/8 versions of the same item) but almost unrelated across models (mean $r=-0.02$; $+0.09$ between neighbouring sizes). The 1.5B and 14B models even move items in opposite patterns ($r=-0.45$).
+
 \section{Weak condition (Study 2)}
 \label{app:weak}
 
@@ -94,6 +123,7 @@ GLM-4 9B / 32B & --- & --- & ${<}10^{-5}$ & fail (format) \\
 \end{table}
 
 \section{Precision check}
+\label{app:precision}
 
 \begin{center}
 \small

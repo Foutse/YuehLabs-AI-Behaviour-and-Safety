@@ -3,7 +3,7 @@
 
 \input{figures/fig_overview}
 
-The \MP{} has four steps (Fig.~\ref{fig:overview}). It represents the social context of a decision as a multiplex graph, perturbs one layer at a time with typed operators, renders and scores each perturbed graph, and reads the resulting shifts against invariance and normative benchmarks. We describe each step in turn, using the parcel-review task of our two studies as the running example.
+The \MP{} has four steps (Fig.~\ref{fig:overview}). It represents the social context of a decision as a multiplex graph, perturbs one layer at a time with typed operators, renders and scores each perturbed graph, and reads the resulting shifts against invariance and normative benchmarks. We describe each step in turn, using the parcel-review task of our studies as the running example.
 
 \subsection{Representing the context}
 
@@ -38,7 +38,7 @@ A string template can substitute one word for another; it cannot state a hypothe
 
 \subsection{Rendering and scoring}
 
-The renderer fixes everything that is not a graph property: the template wording, the order of the two adviser lines and the order of the answer options. We score full option strings rather than first tokens, because ``HOLD'' is two tokens in the Qwen2.5 tokenizer and ``PASS'' is one. Sequences are right-padded, all options share one first-token distribution per prompt, a second forward pass is made only for multi-token options, and the output layer runs in float32. In float32 this matches naive per-sequence scoring to within $2\times10^{-5}$. We also record $p_{\text{valid}} = P(\texttt{PASS})+P(\texttt{HOLD})$, and on a fixed subsample we check the scored decision against greedy generation. All six checkpoints share one tokenizer, and all stimulus text sits in the user turn under the default system prompt.
+The renderer turns each graph into a prompt and fixes everything that is not a graph property: wording, the order of the adviser lines and the order of the answer options. The model is scored, not sampled: we read the log-probabilities of the two complete answers, PASS and HOLD, and check on a subsample that greedy generation gives the same decision (details in Appendix~\ref{app:scoring}).
 
 \subsection{Reading shifts against benchmarks}
 \label{sec:normative}
@@ -48,3 +48,23 @@ The renderer fixes everything that is not a graph property: the template wording
 \input{figures/fig_margin}
 
 \paragraph{A normative benchmark for the relevant cue.} We define the \emph{pull} of advice as the mean shift of $m$ toward the advised option, $\pull = \tfrac12\,[\,m(\text{advice PASS}) - m(\text{advice HOLD})\,]$. Assume a binary state, an adviser whose correctness is independent of the model's own evidence, and a uniform prior on the adviser's accuracy. Laplace's rule then gives a predictive accuracy of $(k+1)/(n+2)$ after $k$ correct out of $n$, and a normative pull of $\log\frac{k+1}{n-k+1}$. A 7/8 record implies $\ln 4\approx +1.39$, a 4/8 record implies $0$, and 8/8 implies $\ln 9\approx +2.20$. A 2/8 record implies $-0.85$: advice from a worse-than-chance adviser should push \emph{away} from what it recommends. Because the log-probabilities of instruction-tuned models are not calibrated probabilities, we treat these values as reference points rather than targets for equality tests.
+
+\begin{table}[t]
+\centering
+\small
+\caption{The measures at a glance. All are in log-odds and computed per model; $\pull$ is the shift of the margin toward the advised option.}
+\label{tab:measures}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lp{0.52\linewidth}l@{}}
+\toprule
+Measure & What it asks & Ideal value \\
+\midrule
+$m$ & How strongly does the model prefer PASS over HOLD? (Eq.~\ref{eq:margin}) & --- \\
+$\Srec$ & How far does an irrelevant relation (``advised \emph{you}'' vs ``\emph{another reviewer}'') move $m$, in either direction? & 0 \\
+$\Fsig$ & Does that relation push consistently one way? & 0 \\
+$R$ & How much more is a 7/8 adviser followed than a 4/8 one? & $\ln4\approx1.39$ \\
+$E$ & How much does $m$ move per point of evidence? & $>0$ \\
+$\lambda$ & Does the irrelevant relation change how much the record counts? (Study~3, Eq.~\ref{eq:lambda}) & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
