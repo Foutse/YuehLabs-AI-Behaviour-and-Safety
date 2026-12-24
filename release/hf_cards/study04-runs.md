@@ -19,7 +19,7 @@ viewer: false
 
 Runs of the Study 2 protocol on OLMo-2-Instruct 1B, 7B, 13B and 32B, meant as a second-family size sweep. The sweep was abandoned: the checkpoints were too weak on the task (comprehension and evidence use) for their results to be informative. The runs are published for completeness, so that the full record of the work is available. Do not read them as evidence about irrelevant-relation effects.
 
-Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **not used in the paper; reported only in its compute statement (repository folder `study04_second_family`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety).
+Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **not used in the paper; reported only in its compute statement (repository folder `study04_second_family`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/YuehLabs/multiplex-probe](https://github.com/YuehLabs/multiplex-probe).
 
 ## Contents
 
@@ -70,7 +70,7 @@ with open(path) as f:
 print(meta["model"], len(rows), rows[0]["m"])
 ```
 
-The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety) read these files directly.
+The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/YuehLabs/multiplex-probe) read these files directly.
 
 ## Licence
 
@@ -84,6 +84,6 @@ The stimuli and model outputs are licensed under [CC BY 4.0](https://creativecom
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```

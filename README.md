@@ -77,7 +77,7 @@ Code: [MIT](LICENSE). Stimuli, model outputs, designs, write-ups and paper text:
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```
 

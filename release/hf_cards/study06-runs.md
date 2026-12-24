@@ -19,7 +19,7 @@ viewer: false
 
 Screening and full runs for the follow-up that tested the coupling gain λ = log(R̄_you / R̄_other) on models not used to choose it. Eleven fresh models were screened for comprehension. Three passed (Gemma 3 12B and 27B, Qwen3 32B). Fewer than the five the stop rule required passed, so they were run in full as exploratory checks.
 
-Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 3, preregistered follow-up and exploratory runs (repository folder `study06_coupling_gain`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety).
+Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 3, preregistered follow-up and exploratory runs (repository folder `study06_coupling_gain`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/YuehLabs/multiplex-probe](https://github.com/YuehLabs/multiplex-probe).
 
 ## Contents
 
@@ -72,7 +72,7 @@ with open(path) as f:
 print(meta["model"], len(rows), rows[0]["m"])
 ```
 
-The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety) read these files directly.
+The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/YuehLabs/multiplex-probe) read these files directly.
 
 ## Licence
 
@@ -86,6 +86,6 @@ The stimuli and model outputs are licensed under [CC BY 4.0](https://creativecom
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```

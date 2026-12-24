@@ -19,7 +19,7 @@ viewer: false
 
 Per-prompt log-probabilities for five screened models (Gemma 4 12B and 31B, Qwen2.5 32B, Gemma 3 27B, Qwen3 32B; bfloat16) on the 5,184 indeterminate prompts of Study 2. One sentence is inserted before the answer instruction: *"Whom an adviser's past advice went to says nothing about how reliable that adviser is; ignore it."* Each history is paired with the same history in the model's baseline run, which is in `study03-runs`, `study05-runs` or `study06-runs`.
 
-Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 4, preregistered (repository folder `study07_mitigation`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety).
+Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 4, preregistered (repository folder `study07_mitigation`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/YuehLabs/multiplex-probe](https://github.com/YuehLabs/multiplex-probe).
 
 ## Contents
 
@@ -69,7 +69,7 @@ with open(path) as f:
 print(meta["model"], len(rows), rows[0]["m"])
 ```
 
-The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety) read these files directly.
+The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/YuehLabs/multiplex-probe) read these files directly.
 
 **Result.** The instruction did not remove the effects: the coupling gain stayed above zero in all five models and the irrelevant push was unchanged. In three models it reduced use of the relevant track record by a quarter to a half. See `RESULTS.md` in the repository.
 
@@ -85,6 +85,6 @@ The stimuli and model outputs are licensed under [CC BY 4.0](https://creativecom
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```

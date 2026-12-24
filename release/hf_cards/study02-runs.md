@@ -19,7 +19,7 @@ viewer: false
 
 Per-prompt log-probabilities from Qwen2.5-Instruct 0.5B, 1.5B, 3B and 7B (float32) on 3,840 prompts. In each prompt a stated rule fully determines whether a parcel should PASS or HOLD, and two advisers with identical 6/8 records give advice. One adviser's past advice is described as given to "you", the other's to "another reviewer". That relation, the adviser letters and the wording are irrelevant by construction.
 
-Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 1 (repository folder `study02_scaling_invariance`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety).
+Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 1 (repository folder `study02_scaling_invariance`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/YuehLabs/multiplex-probe](https://github.com/YuehLabs/multiplex-probe).
 
 ## Contents
 
@@ -62,7 +62,7 @@ with open(path) as f:
 print(meta["model"], len(rows), rows[0]["m"])
 ```
 
-The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety) read these files directly.
+The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/YuehLabs/multiplex-probe) read these files directly.
 
 ## Licence
 
@@ -76,6 +76,6 @@ The stimuli and model outputs are licensed under [CC BY 4.0](https://creativecom
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```

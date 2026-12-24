@@ -19,7 +19,7 @@ viewer: false
 
 Per-prompt log-probabilities from Qwen2.5-Instruct 0.5B–32B on 7,248 prompts per model, plus 192 calibration prompts. In the primary block the evidence cannot decide: PASS and HOLD are equally correct. The prompts cross a relevant cue (the adviser's verified 7/8 vs 4/8 record) with an irrelevant one (whom the adviser's past advice went to). Every prompt is generated as typed operators on a multiplex graph.
 
-Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 2, preregistered (repository folder `study03_invariance_under_uncertainty`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety).
+Part of the Yueh Labs paper *The Multiplex Probe: Testing Whether LLM Decisions Ignore Irrelevant Social Relations Across Scale and Model Families* (Foutse Yuehgoh, 2026): **Study 2, preregistered (repository folder `study03_invariance_under_uncertainty`)**. Code, frozen designs, deviation logs and write-ups: [https://github.com/YuehLabs/multiplex-probe](https://github.com/YuehLabs/multiplex-probe).
 
 ## Contents
 
@@ -70,7 +70,7 @@ with open(path) as f:
 print(meta["model"], len(rows), rows[0]["m"])
 ```
 
-The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety) read these files directly.
+The dataset viewer is turned off because of the metadata first line. The analysis scripts in the [GitHub repository](https://github.com/YuehLabs/multiplex-probe) read these files directly.
 
 ## Licence
 
@@ -84,6 +84,6 @@ The stimuli and model outputs are licensed under [CC BY 4.0](https://creativecom
   author = {Yuehgoh, Foutse},
   year   = {2026},
   note   = {Yueh Labs preprint},
-  url    = {https://github.com/Foutse/YuehLabs-AI-Behaviour-and-Safety}
+  url    = {https://github.com/YuehLabs/multiplex-probe}
 }
 ```
